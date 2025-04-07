@@ -2,9 +2,9 @@
 import React, { useState, useEffect } from "react";
 import { FileText, Pill, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PrescriptionAnalysis as AnalysisType, TodoItem, WorkoutPlan, generateTodoList, generateWorkoutPlan } from "@/services/aiService";
+import { PrescriptionAnalysis as AnalysisType, TodoItem, WorkoutPlan as WorkoutPlanType, generateTodoList, generateWorkoutPlan } from "@/services/aiService";
 import TodoList from "../TodoList/TodoList";
-import WorkoutPlan from "../Workout/WorkoutPlan";
+import WorkoutPlanComponent from "../Workout/WorkoutPlan";
 import LoadingSpinner from "../UI/LoadingSpinner";
 
 interface PrescriptionAnalysisProps {
@@ -15,7 +15,7 @@ interface PrescriptionAnalysisProps {
 const PrescriptionAnalysis: React.FC<PrescriptionAnalysisProps> = ({ analysis, onReset }) => {
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [todoItems, setTodoItems] = useState<TodoItem[] | null>(null);
-  const [workoutPlan, setWorkoutPlan] = useState<WorkoutPlan | null>(null);
+  const [workoutPlan, setWorkoutPlan] = useState<WorkoutPlanType | null>(null);
   const [isLoadingTodos, setIsLoadingTodos] = useState<boolean>(false);
   const [isLoadingWorkout, setIsLoadingWorkout] = useState<boolean>(false);
   
@@ -182,7 +182,7 @@ const PrescriptionAnalysis: React.FC<PrescriptionAnalysisProps> = ({ analysis, o
           ) : (
             <>
               {workoutPlan ? (
-                <WorkoutPlan plan={workoutPlan} />
+                <WorkoutPlanComponent plan={workoutPlan} />
               ) : (
                 <div className="py-8 text-center bg-gray-50 rounded-lg">
                   <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />

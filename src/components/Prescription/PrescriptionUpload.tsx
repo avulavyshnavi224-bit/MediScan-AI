@@ -1,6 +1,6 @@
 
 import React, { useState } from "react";
-import { FileText, Upload, AlertCircle } from "lucide-react";
+import { FileText, Upload, AlertCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "../UI/LoadingSpinner";
 import { useToast } from "@/hooks/use-toast";
