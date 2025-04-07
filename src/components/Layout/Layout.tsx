@@ -1,17 +1,15 @@
 
 import React, { useState, useEffect } from "react";
-import { useLocation, Navigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import Header from "./Header";
 import Footer from "./Footer";
 import SideNav from "./SideNav";
 import { Progress } from "@/components/ui/progress";
-import { useAuth } from "@/contexts/AuthContext";
 
 const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const location = useLocation();
-  const { user, isLoading: authLoading } = useAuth();
 
   // Simulate loading on route change
   useEffect(() => {
@@ -34,20 +32,6 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       clearTimeout(timer4);
     };
   }, [location]);
-
-  // Show loading indicator while checking authentication
-  if (authLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Progress value={90} className="w-56 h-1" />
-      </div>
-    );
-  }
-
-  // Redirect to sign in if not authenticated
-  if (!user) {
-    return <Navigate to="/signin" replace />;
-  }
 
   return (
     <div className="min-h-screen flex flex-col">
