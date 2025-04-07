@@ -1,7 +1,7 @@
 
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import LoadingSpinner from "@/components/UI/LoadingSpinner";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 const Index: React.FC = () => {
   const navigate = useNavigate();

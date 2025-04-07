@@ -1,7 +1,6 @@
 
 import React, { useState } from "react";
 import Header from "@/components/Layout/Header";
-import Footer from "@/components/Layout/Footer";
 import DoctorCard from "@/components/Appointment/DoctorCard";
 import AppointmentForm from "@/components/Appointment/AppointmentForm";
 import { Input } from "@/components/ui/input";
@@ -103,7 +102,6 @@ const Appointments: React.FC = () => {
           </div>
         </div>
       </main>
-      <Footer />
       
       {selectedDoctor && selectedDoctorData && (
         <AppointmentForm

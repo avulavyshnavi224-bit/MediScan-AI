@@ -1,7 +1,6 @@
 
 import React from "react";
 import Header from "@/components/Layout/Header";
-import Footer from "@/components/Layout/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -186,7 +185,6 @@ const Profile: React.FC = () => {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 };

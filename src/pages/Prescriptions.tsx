@@ -1,7 +1,6 @@
 
 import React, { useState } from "react";
 import Header from "@/components/Layout/Header";
-import Footer from "@/components/Layout/Footer";
 import PrescriptionUpload from "@/components/Prescription/PrescriptionUpload";
 import PrescriptionAnalysis from "@/components/Prescription/PrescriptionAnalysis";
 import { PrescriptionAnalysis as AnalysisType } from "@/services/aiService";
@@ -38,7 +37,6 @@ const Prescriptions: React.FC = () => {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 };

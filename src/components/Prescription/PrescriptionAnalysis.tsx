@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PrescriptionAnalysis as AnalysisType, TodoItem, WorkoutPlan as WorkoutPlanType, generateTodoList, generateWorkoutPlan } from "@/services/aiService";
 import TodoList from "../TodoList/TodoList";
 import WorkoutPlanComponent from "../Workout/WorkoutPlan";
-import LoadingSpinner from "../UI/LoadingSpinner";
+import LoadingSpinner from "../ui/LoadingSpinner";
 
 interface PrescriptionAnalysisProps {
   analysis: AnalysisType;

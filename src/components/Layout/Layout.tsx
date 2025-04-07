@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import Header from "./Header";
-import Footer from "./Footer";
 import SideNav from "./SideNav";
 import { Progress } from "@/components/ui/progress";
 
@@ -47,7 +46,6 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           {children}
         </main>
       </div>
-      <Footer />
     </div>
   );
 };
