@@ -4,13 +4,14 @@ import Layout from "@/components/Layout/Layout";
 import TodoList from "@/components/TodoList/TodoList";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { Info } from "lucide-react";
+import { TodoItem } from "@/services/aiService";
 
-const mockTodos = [
-  { id: "1", title: "Take morning medication", completed: false, priority: "high" },
-  { id: "2", title: "Schedule follow-up appointment", completed: true, priority: "medium" },
-  { id: "3", title: "Drink 8 glasses of water", completed: false, priority: "medium" },
-  { id: "4", title: "30 minutes light exercise", completed: false, priority: "high" },
-  { id: "5", title: "Check blood pressure levels", completed: false, priority: "high" },
+const mockTodos: TodoItem[] = [
+  { id: "1", task: "Take morning medication", category: "medication", completed: false },
+  { id: "2", task: "Schedule follow-up appointment", category: "appointment", completed: true },
+  { id: "3", task: "Drink 8 glasses of water", category: "lifestyle", completed: false },
+  { id: "4", task: "30 minutes light exercise", category: "lifestyle", completed: false },
+  { id: "5", task: "Check blood pressure levels", category: "test", completed: false },
 ];
 
 const TodosPage: React.FC = () => {
