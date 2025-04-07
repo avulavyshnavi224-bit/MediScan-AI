@@ -1,43 +1,91 @@
 
 import React from "react";
-import Layout from "@/components/Layout/Layout";
+import { Container } from "@/components/ui/container";
 import TodoList from "@/components/TodoList/TodoList";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
-import { Info } from "lucide-react";
-import { TodoItem } from "@/services/aiService";
+import { useToast } from "@/hooks/use-toast";
 
-const mockTodos: TodoItem[] = [
-  { id: "1", task: "Take morning medication", category: "medication", completed: false },
-  { id: "2", task: "Schedule follow-up appointment", category: "appointment", completed: true },
-  { id: "3", task: "Drink 8 glasses of water", category: "lifestyle", completed: false },
-  { id: "4", task: "30 minutes light exercise", category: "lifestyle", completed: false },
-  { id: "5", task: "Check blood pressure levels", category: "test", completed: false },
-];
+// Define the correct TodoItem interface based on what TodoList expects
+interface TodoItem {
+  id: string;
+  title: string;
+  task: string;
+  completed: boolean;
+  priority: string;
+  category: string;
+}
 
 const TodosPage: React.FC = () => {
+  const { toast } = useToast();
+
+  // Sample data with all required properties
+  const todos: TodoItem[] = [
+    {
+      id: "1",
+      title: "Medical Checkup",
+      task: "Schedule annual physical exam",
+      completed: false,
+      priority: "high",
+      category: "health"
+    },
+    {
+      id: "2",
+      title: "Take Medication",
+      task: "Take daily medication after breakfast",
+      completed: true,
+      priority: "high",
+      category: "health"
+    },
+    {
+      id: "3",
+      title: "Fitness Goals",
+      task: "Plan weekly workout schedule",
+      completed: false,
+      priority: "medium",
+      category: "fitness"
+    },
+    {
+      id: "4",
+      title: "Diet Plan",
+      task: "Create healthy meal plan for the week",
+      completed: false,
+      priority: "medium",
+      category: "nutrition"
+    }
+  ];
+
+  const handleAddTodo = (newTodo: Omit<TodoItem, "id">) => {
+    toast({
+      title: "Todo Added",
+      description: `New todo "${newTodo.title}" has been added.`,
+    });
+  };
+
+  const handleToggleTodo = (id: string) => {
+    toast({
+      title: "Todo Updated",
+      description: "Todo status has been updated.",
+    });
+  };
+
+  const handleDeleteTodo = (id: string) => {
+    toast({
+      title: "Todo Deleted",
+      description: "Todo has been removed from your list.",
+    });
+  };
+
   return (
-    <Layout>
-      <div className="healthcare-container">
-        <div className="mb-8 animate-fade-in">
-          <div className="flex items-center gap-2">
-            <h1 className="text-3xl font-bold text-gradient">Your Todo List</h1>
-            <HoverCard>
-              <HoverCardTrigger>
-                <Info size={18} className="text-muted-foreground cursor-help" />
-              </HoverCardTrigger>
-              <HoverCardContent className="glass-card text-white">
-                <p>Your personalized health tasks based on your prescriptions and condition.</p>
-              </HoverCardContent>
-            </HoverCard>
-          </div>
-          <p className="text-muted-foreground mt-1">Track your daily health tasks and appointments</p>
-        </div>
-        
-        <div className="glass-card rounded-lg p-6 animate-scale-in">
-          <TodoList items={mockTodos} />
-        </div>
+    <Container>
+      <div className="p-6">
+        <h1 className="text-3xl font-bold mb-6 text-gradient">Todo List</h1>
+        <TodoList
+          todos={todos}
+          onAddTodo={handleAddTodo}
+          onToggleTodo={handleToggleTodo}
+          onDeleteTodo={handleDeleteTodo}
+        />
       </div>
-    </Layout>
+    </Container>
   );
 };
 
