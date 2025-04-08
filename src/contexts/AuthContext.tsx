@@ -1,5 +1,6 @@
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext } from "react";
+import { useUser, useAuth as useClerkAuth, SignInProps } from "@clerk/clerk-react";
 
 type User = {
   id: string;
@@ -10,55 +11,36 @@ type User = {
 type AuthContextType = {
   user: User | null;
   isLoading: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
-  signOut: () => void;
+  signIn: (params: SignInProps) => Promise<void>;
+  signOut: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    // Check if user is already logged in via localStorage
-    const storedUser = localStorage.getItem("aicare-user");
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
-    setIsLoading(false);
-  }, []);
-
-  const signIn = async (email: string, password: string) => {
-    setIsLoading(true);
-    try {
-      // Mock authentication
-      // In a real app, this would be an API call
-      if (email && password.length >= 6) {
-        const newUser = {
-          id: "user-1",
-          name: email.split("@")[0],
-          email
-        };
-        setUser(newUser);
-        localStorage.setItem("aicare-user", JSON.stringify(newUser));
-      } else {
-        throw new Error("Invalid credentials");
-      }
-    } catch (error) {
-      throw error;
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const signOut = () => {
-    localStorage.removeItem("aicare-user");
-    setUser(null);
-  };
+  const { user: clerkUser, isLoaded } = useUser();
+  const { signIn, signOut } = useClerkAuth();
+  
+  // Transform Clerk user to our app's user format
+  const user = clerkUser ? {
+    id: clerkUser.id,
+    name: clerkUser.fullName || clerkUser.username || clerkUser.firstName || "",
+    email: clerkUser.primaryEmailAddress?.emailAddress || ""
+  } : null;
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, signIn, signOut }}>
+    <AuthContext.Provider 
+      value={{ 
+        user, 
+        isLoading: !isLoaded, 
+        signIn: async (params) => {
+          await signIn(params);
+        },
+        signOut: async () => {
+          await signOut();
+        }
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

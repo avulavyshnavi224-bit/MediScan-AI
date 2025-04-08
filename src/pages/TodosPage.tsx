@@ -5,7 +5,8 @@ import TodoList from "@/components/TodoList/TodoList";
 import { useToast } from "@/hooks/use-toast";
 import { TodoItem, generateTodoList } from "@/services/aiService";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button"; // Added missing import
+import { Button } from "@/components/ui/button";
+import { Brain, ListChecks } from "lucide-react";
 
 const TodosPage: React.FC = () => {
   const { toast } = useToast();
@@ -155,46 +156,61 @@ const TodosPage: React.FC = () => {
 
   return (
     <Container>
-      <div className="p-6">
-        <h1 className="text-3xl font-bold mb-6 text-gradient">Todo List</h1>
-        <p className="text-muted-foreground mb-6">
-          Manage your healthcare tasks and reminders. You can create custom todo items or view AI-generated recommendations.
-        </p>
+      <div className="p-6 max-w-4xl mx-auto">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-3xl font-bold text-gradient">Todo List</h1>
+            <p className="text-muted-foreground mt-2">
+              Manage your healthcare tasks and reminders
+            </p>
+          </div>
+        </div>
         
-        <Tabs defaultValue="custom" className="mb-6">
-          <TabsList>
-            <TabsTrigger value="custom">Custom Tasks</TabsTrigger>
-            <TabsTrigger value="ai">AI Generated</TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="custom" className="mt-6">
-            <TodoList
-              items={customTodos}
-              onAddTodo={handleAddTodo}
-              onToggleTodo={(id) => handleToggleTodo(id, true)}
-              onDeleteTodo={(id) => handleDeleteTodo(id, true)}
-              isCustomList={true}
-            />
-          </TabsContent>
-          
-          <TabsContent value="ai" className="mt-6">
-            <div className="mb-4 flex justify-between items-center">
-              <h2 className="text-xl font-semibold">AI-Generated Health Tasks</h2>
-              <Button 
-                onClick={handleGenerateAI} 
-                disabled={isLoading}
-              >
-                {isLoading ? "Generating..." : "Regenerate Tasks"}
-              </Button>
+        <div className="glass-card rounded-xl overflow-hidden">
+          <Tabs defaultValue="custom" className="w-full">
+            <div className="p-4 border-b border-border/40 bg-black/20">
+              <TabsList className="grid grid-cols-2 w-full">
+                <TabsTrigger value="custom" className="flex items-center gap-2">
+                  <ListChecks size={16} />
+                  <span>Custom Tasks</span>
+                </TabsTrigger>
+                <TabsTrigger value="ai" className="flex items-center gap-2">
+                  <Brain size={16} />
+                  <span>AI Generated</span>
+                </TabsTrigger>
+              </TabsList>
             </div>
-            <TodoList
-              items={aiTodos}
-              onToggleTodo={(id) => handleToggleTodo(id, false)}
-              onDeleteTodo={(id) => handleDeleteTodo(id, false)}
-              isCustomList={false}
-            />
-          </TabsContent>
-        </Tabs>
+            
+            <TabsContent value="custom" className="p-6 animate-fade-in">
+              <TodoList
+                items={customTodos}
+                onAddTodo={handleAddTodo}
+                onToggleTodo={(id) => handleToggleTodo(id, true)}
+                onDeleteTodo={(id) => handleDeleteTodo(id, true)}
+                isCustomList={true}
+              />
+            </TabsContent>
+            
+            <TabsContent value="ai" className="p-6 animate-fade-in">
+              <div className="mb-4 flex justify-between items-center">
+                <h2 className="text-xl font-semibold">AI-Generated Health Tasks</h2>
+                <Button 
+                  onClick={handleGenerateAI} 
+                  disabled={isLoading}
+                  className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+                >
+                  {isLoading ? "Generating..." : "Regenerate Tasks"}
+                </Button>
+              </div>
+              <TodoList
+                items={aiTodos}
+                onToggleTodo={(id) => handleToggleTodo(id, false)}
+                onDeleteTodo={(id) => handleDeleteTodo(id, false)}
+                isCustomList={false}
+              />
+            </TabsContent>
+          </Tabs>
+        </div>
       </div>
     </Container>
   );

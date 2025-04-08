@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { SignedIn, SignedOut, SignIn as ClerkSignIn, SignUp as ClerkSignUp } from "@clerk/clerk-react";
 import Layout from "./components/Layout/Layout";
 import Home from "./pages/Home";
 import Appointments from "./pages/Appointments";
@@ -37,6 +38,8 @@ const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/signin" element={<SignIn />} />
+      <Route path="/sign-up" element={<ClerkSignUp />} />
+      <Route path="/sign-in" element={<ClerkSignIn />} />
       <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
       <Route path="/appointments" element={<ProtectedRoute><Appointments /></ProtectedRoute>} />
       <Route path="/prescriptions" element={<ProtectedRoute><Prescriptions /></ProtectedRoute>} />

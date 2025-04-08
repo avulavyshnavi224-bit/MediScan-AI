@@ -1,16 +1,17 @@
 
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ActivityIcon, Bell, LogOut } from "lucide-react";
+import { ActivityIcon, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import { UserButton } from "@clerk/clerk-react";
 
 const Header: React.FC = () => {
   const location = useLocation();
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   
   return (
-    <header className="bg-sidebar border-b border-border z-40 relative">
+    <header className="bg-sidebar/70 backdrop-blur-lg border-b border-border z-40 sticky top-0">
       <div className="healthcare-container">
         <div className="flex items-center justify-between h-16">
           <Link to="/" className="flex items-center space-x-2">
@@ -18,31 +19,25 @@ const Header: React.FC = () => {
             <span className="text-2xl font-bold text-gradient">AICare</span>
           </Link>
           
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-4">
             <Button variant="ghost" size="icon" className="relative">
               <Bell size={20} />
               <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary"></span>
             </Button>
             
-            {user ? (
+            {user && (
               <div className="flex items-center gap-3">
-                <span className="text-sm text-muted-foreground mr-2">
+                <span className="text-sm text-muted-foreground mr-2 hidden md:inline-block">
                   {user.name}
                 </span>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="flex items-center gap-2"
-                  onClick={() => signOut()}
-                >
-                  <LogOut size={16} />
-                  <span>Sign Out</span>
-                </Button>
+                <UserButton
+                  appearance={{
+                    elements: {
+                      userButtonAvatarBox: "h-9 w-9 border border-border",
+                    }
+                  }}
+                />
               </div>
-            ) : (
-              <Link to="/signin">
-                <Button>Sign In</Button>
-              </Link>
             )}
           </div>
         </div>

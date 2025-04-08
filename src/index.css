@@ -14,8 +14,8 @@
     --popover: 240 10% 3.9%;
     --popover-foreground: 0 0% 98%;
 
-    --primary: 220 10% 80%;
-    --primary-foreground: 240 5.9% 10%;
+    --primary: 263 90% 51%;
+    --primary-foreground: 0 0% 98%;
 
     --secondary: 240 4% 16%;
     --secondary-foreground: 0 0% 98%;
@@ -35,8 +35,8 @@
 
     --sidebar-background: 240 10% 3.9%;
     --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 220 10% 80%;
-    --sidebar-primary-foreground: 240 5.9% 10%;
+    --sidebar-primary: 263 90% 51%;
+    --sidebar-primary-foreground: 0 0% 98%;
     --sidebar-accent: 240 4% 16%;
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 240 4% 16%;
@@ -52,37 +52,38 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-gradient-to-br from-black to-slate-900 text-foreground min-h-screen;
+    background-attachment: fixed;
   }
 }
 
 @layer components {
   .healthcare-container {
-    @apply container mx-auto px-4 py-6;
+    @apply container mx-auto px-4 py-2;
   }
   
   .healthcare-card {
-    @apply bg-card/30 backdrop-blur-md border border-white/10 rounded-lg shadow-md p-6 transition-all duration-300 hover:shadow-lg;
+    @apply bg-black/30 backdrop-blur-md border border-white/10 rounded-lg shadow-md p-6 transition-all duration-300 hover:shadow-lg;
   }
   
   .healthcare-button-primary {
-    @apply bg-healthcare-500 hover:bg-healthcare-600 text-white font-medium py-2 px-4 rounded-md transition-colors;
+    @apply bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-medium py-2 px-4 rounded-md transition-colors;
   }
   
   .healthcare-button-secondary {
-    @apply bg-blue-400 hover:bg-blue-500 text-white font-medium py-2 px-4 rounded-md transition-colors;
+    @apply bg-gradient-to-r from-slate-700 to-slate-900 hover:from-slate-800 hover:to-slate-950 text-white font-medium py-2 px-4 rounded-md transition-colors;
   }
   
   .healthcare-input {
-    @apply w-full rounded-md border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-healthcare-400;
+    @apply w-full rounded-md border border-gray-600/50 bg-black/30 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/70;
   }
 
   .text-gradient {
-    @apply bg-gradient-to-br from-white via-white/90 to-white/70 bg-clip-text text-transparent;
+    @apply bg-gradient-to-br from-purple-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent;
   }
 
   .glass-card {
-    @apply bg-white/5 backdrop-blur-xl border border-white/10 shadow-[0_4px_12px_-2px_rgba(0,0,0,0.3)];
+    @apply bg-black/40 backdrop-blur-xl border border-white/10 shadow-[0_4px_12px_-2px_rgba(0,0,0,0.3)];
   }
 }
 
@@ -109,12 +110,37 @@
   }
 }
 
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(147, 51, 234, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(147, 51, 234, 0.5);
+  }
+}
+
 .animate-fade-in {
   animation: fadeIn 0.5s ease-out forwards;
 }
 
 .animate-scale-in {
   animation: scaleIn 0.3s ease-out forwards;
+}
+
+.animate-glow {
+  animation: glow 3s infinite;
+}
+
+.luxury-gradient {
+  background: linear-gradient(135deg, #000000, #1a1a2e, #16213e);
+  background-size: 400% 400%;
+  animation: gradient 15s ease infinite;
+}
+
+@keyframes gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 .staggered-animation > * {
@@ -139,4 +165,13 @@
 
 .staggered-animation > *:nth-child(5) {
   animation: fadeIn 0.5s ease-out 0.5s forwards;
+}
+
+.luxury-text-shadow {
+  text-shadow: 0 2px 10px rgba(147, 51, 234, 0.5);
+}
+
+.luxury-border {
+  border: 1px solid;
+  border-image: linear-gradient(to right, rgba(147, 51, 234, 0.3), rgba(79, 70, 229, 0.3)) 1;
 }
