@@ -1,10 +1,10 @@
-
 import React, { useState, useEffect } from "react";
 import { Container } from "@/components/ui/container";
 import TodoList from "@/components/TodoList/TodoList";
 import { useToast } from "@/hooks/use-toast";
 import { TodoItem, generateTodoList } from "@/services/aiService";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 
 const TodosPage: React.FC = () => {
   const { toast } = useToast();
@@ -12,7 +12,6 @@ const TodosPage: React.FC = () => {
   const [customTodos, setCustomTodos] = useState<TodoItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   
-  // Sample todo items for AI generated section
   const sampleTodos: TodoItem[] = [
     {
       id: "1",
@@ -38,11 +37,9 @@ const TodosPage: React.FC = () => {
     }
   ];
 
-  // Initialize with sample data
   useEffect(() => {
     setAiTodos(sampleTodos);
     
-    // Mock custom todos
     setCustomTodos([
       {
         id: "c1",
@@ -116,7 +113,6 @@ const TodosPage: React.FC = () => {
     setIsLoading(true);
     
     try {
-      // Mock AI generation - in a real app this would call an API
       const mockAnalysis = {
         medicationList: [
           { name: "Amoxicillin", dosage: "500mg", frequency: "3 times daily", duration: "7 days" },
@@ -131,10 +127,9 @@ const TodosPage: React.FC = () => {
         needsWorkout: false
       };
       
-      await new Promise(resolve => setTimeout(resolve, 1500)); // Fake delay
+      await new Promise(resolve => setTimeout(resolve, 1500));
       const generatedTodos = await generateTodoList(mockAnalysis);
       
-      // Mark as AI generated
       const aiGeneratedTodos = generatedTodos.map(todo => ({
         ...todo,
         isCustom: false
@@ -177,7 +172,6 @@ const TodosPage: React.FC = () => {
               onAddTodo={handleAddTodo}
               onToggleTodo={(id) => handleToggleTodo(id, true)}
               onDeleteTodo={(id) => handleDeleteTodo(id, true)}
-              isCustomList={true}
             />
           </TabsContent>
           
@@ -195,7 +189,6 @@ const TodosPage: React.FC = () => {
               items={aiTodos}
               onToggleTodo={(id) => handleToggleTodo(id, false)}
               onDeleteTodo={(id) => handleDeleteTodo(id, false)}
-              isCustomList={false}
             />
           </TabsContent>
         </Tabs>
