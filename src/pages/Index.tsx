@@ -1,7 +1,7 @@
 
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import LoadingSpinner from "@/components/UI/LoadingSpinner";
 import { useAuth } from "@/contexts/AuthContext";
 
 const Index: React.FC = () => {

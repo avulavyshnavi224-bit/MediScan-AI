@@ -37,7 +37,9 @@ const WorkoutsPage: React.FC = () => {
       }
     ],
     recommendations: "Stay hydrated throughout workouts. Gradually increase intensity as your fitness improves.",
-    precautions: "Stop immediately if you experience chest pain, severe shortness of breath, or dizziness."
+    precautions: [
+      "Stop immediately if you experience chest pain, severe shortness of breath, or dizziness."
+    ]
   };
 
   const handleSaveWorkout = (workout: WorkoutPlanType) => {

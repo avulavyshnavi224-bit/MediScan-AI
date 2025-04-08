@@ -1,13 +1,15 @@
 
 import React from "react";
-import { Activity, AlertCircle, Check, Info } from "lucide-react";
+import { Activity, AlertCircle, Info } from "lucide-react";
 import { WorkoutPlan as WorkoutPlanType } from "@/services/aiService";
 
 interface WorkoutPlanProps {
   plan: WorkoutPlanType;
+  onSave?: (workout: WorkoutPlanType) => void;
+  onShare?: (workoutId: string) => void;
 }
 
-const WorkoutPlan: React.FC<WorkoutPlanProps> = ({ plan }) => {
+const WorkoutPlan: React.FC<WorkoutPlanProps> = ({ plan, onSave, onShare }) => {
   return (
     <div className="border rounded-lg overflow-hidden">
       <div className="bg-healthcare-50 p-4 border-b border-healthcare-100">
@@ -67,16 +69,44 @@ const WorkoutPlan: React.FC<WorkoutPlanProps> = ({ plan }) => {
           <div>
             <h4 className="font-medium text-amber-800 mb-2">Precautions</h4>
             <ul className="space-y-1">
-              {plan.precautions.map((precaution, index) => (
-                <li key={index} className="text-sm text-amber-700 flex items-start">
+              {Array.isArray(plan.precautions) ? (
+                plan.precautions.map((precaution, index) => (
+                  <li key={index} className="text-sm text-amber-700 flex items-start">
+                    <span className="text-amber-600 mr-2">•</span>
+                    {precaution}
+                  </li>
+                ))
+              ) : (
+                <li className="text-sm text-amber-700 flex items-start">
                   <span className="text-amber-600 mr-2">•</span>
-                  {precaution}
+                  {plan.precautions}
                 </li>
-              ))}
+              )}
             </ul>
           </div>
         </div>
       </div>
+      
+      {(onSave || onShare) && (
+        <div className="p-4 border-t flex gap-3 justify-end">
+          {onSave && (
+            <button 
+              onClick={() => onSave(plan)}
+              className="px-4 py-2 bg-healthcare-500 text-white rounded hover:bg-healthcare-600 transition"
+            >
+              Save Plan
+            </button>
+          )}
+          {onShare && (
+            <button 
+              onClick={() => onShare('workout-1')}
+              className="px-4 py-2 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition"
+            >
+              Share with Doctor
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 };

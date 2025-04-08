@@ -1,4 +1,3 @@
-
 // Mock AI service for prescription analysis
 // In a real application, this would connect to a backend service or API
 
@@ -19,6 +18,8 @@ export interface TodoItem {
 }
 
 export interface WorkoutPlan {
+  title: string;
+  description: string;
   condition: string;
   goal: string;
   duration: string;
@@ -29,6 +30,7 @@ export interface WorkoutPlan {
     reps: number;
     description: string;
   }[];
+  recommendations: string;
   precautions: string[];
 }
 
@@ -110,6 +112,8 @@ export const generateWorkoutPlan = async (condition: string): Promise<WorkoutPla
   // Mock workout plan for specific conditions
   if (condition.toLowerCase().includes("respiratory")) {
     return {
+      title: "Upper Respiratory Tract Infection Workout Plan",
+      description: "Gentle respiratory strengthening and recovery",
       condition: "Upper respiratory tract infection",
       goal: "Gentle respiratory strengthening and recovery",
       duration: "2 weeks",
@@ -134,6 +138,7 @@ export const generateWorkoutPlan = async (condition: string): Promise<WorkoutPla
           description: "Roll shoulders forward and backward to release tension"
         }
       ],
+      recommendations: "Follow all instructions carefully",
       precautions: [
         "Stop if you feel dizzy or short of breath",
         "Avoid exercise during active fever",

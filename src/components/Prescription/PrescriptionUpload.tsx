@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { FileText, Upload, AlertCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import LoadingSpinner from "../ui/LoadingSpinner";
+import LoadingSpinner from "@/components/UI/LoadingSpinner";
 import { useToast } from "@/hooks/use-toast";
 import { analyzePrescription, PrescriptionAnalysis } from "@/services/aiService";
 

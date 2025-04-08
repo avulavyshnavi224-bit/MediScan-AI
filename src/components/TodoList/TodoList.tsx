@@ -5,10 +5,18 @@ import { TodoItem } from "@/services/aiService";
 import { Checkbox } from "@/components/ui/checkbox";
 
 interface TodoListProps {
-  items: TodoItem[];
+  items?: TodoItem[];
+  onAddTodo?: (title: string, description: string) => void;
+  onToggleTodo?: (id: string) => void;
+  onDeleteTodo?: (id: string) => void;
 }
 
-const TodoList: React.FC<TodoListProps> = ({ items: initialItems }) => {
+const TodoList: React.FC<TodoListProps> = ({ 
+  items: initialItems = [], 
+  onAddTodo,
+  onToggleTodo,
+  onDeleteTodo
+}) => {
   const [items, setItems] = useState<TodoItem[]>(initialItems);
   
   const handleToggleComplete = (id: string) => {
@@ -17,6 +25,10 @@ const TodoList: React.FC<TodoListProps> = ({ items: initialItems }) => {
         item.id === id ? { ...item, completed: !item.completed } : item
       )
     );
+    
+    if (onToggleTodo) {
+      onToggleTodo(id);
+    }
   };
   
   // Group items by category
@@ -59,7 +71,7 @@ const TodoList: React.FC<TodoListProps> = ({ items: initialItems }) => {
   
   // Calculate completion percentage
   const completedCount = items.filter(item => item.completed).length;
-  const completionPercentage = Math.round((completedCount / items.length) * 100);
+  const completionPercentage = items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0;
   
   return (
     <div className="border rounded-lg overflow-hidden">

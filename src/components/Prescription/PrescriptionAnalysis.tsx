@@ -1,11 +1,10 @@
-
 import React, { useState, useEffect } from "react";
 import { FileText, Pill, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PrescriptionAnalysis as AnalysisType, TodoItem, WorkoutPlan as WorkoutPlanType, generateTodoList, generateWorkoutPlan } from "@/services/aiService";
 import TodoList from "../TodoList/TodoList";
 import WorkoutPlanComponent from "../Workout/WorkoutPlan";
-import LoadingSpinner from "../ui/LoadingSpinner";
+import LoadingSpinner from "@/components/UI/LoadingSpinner";
 
 interface PrescriptionAnalysisProps {
   analysis: AnalysisType;
