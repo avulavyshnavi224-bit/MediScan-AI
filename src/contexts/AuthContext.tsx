@@ -1,6 +1,6 @@
 
 import React, { createContext, useContext } from "react";
-import { useUser, useAuth as useClerkAuth, SignInProps } from "@clerk/clerk-react";
+import { useUser, useAuth as useClerkAuth } from "@clerk/clerk-react";
 
 type User = {
   id: string;
@@ -11,7 +11,6 @@ type User = {
 type AuthContextType = {
   user: User | null;
   isLoading: boolean;
-  signIn: (params: SignInProps) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -19,7 +18,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user: clerkUser, isLoaded } = useUser();
-  const { signIn, signOut } = useClerkAuth();
+  const { signOut } = useClerkAuth();
   
   // Transform Clerk user to our app's user format
   const user = clerkUser ? {
@@ -33,9 +32,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{ 
         user, 
         isLoading: !isLoaded, 
-        signIn: async (params) => {
-          await signIn(params);
-        },
         signOut: async () => {
           await signOut();
         }
