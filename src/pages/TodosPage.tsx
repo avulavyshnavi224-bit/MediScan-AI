@@ -1,10 +1,11 @@
+
 import React, { useState, useEffect } from "react";
 import { Container } from "@/components/ui/container";
 import TodoList from "@/components/TodoList/TodoList";
 import { useToast } from "@/hooks/use-toast";
 import { TodoItem, generateTodoList } from "@/services/aiService";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button"; // Added missing import
 
 const TodosPage: React.FC = () => {
   const { toast } = useToast();
@@ -172,6 +173,7 @@ const TodosPage: React.FC = () => {
               onAddTodo={handleAddTodo}
               onToggleTodo={(id) => handleToggleTodo(id, true)}
               onDeleteTodo={(id) => handleDeleteTodo(id, true)}
+              isCustomList={true}
             />
           </TabsContent>
           
@@ -189,6 +191,7 @@ const TodosPage: React.FC = () => {
               items={aiTodos}
               onToggleTodo={(id) => handleToggleTodo(id, false)}
               onDeleteTodo={(id) => handleDeleteTodo(id, false)}
+              isCustomList={false}
             />
           </TabsContent>
         </Tabs>

@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Calendar, CheckCircle2, Clock, Pill, User, Plus, Brain } from "lucide-react";
 import { TodoItem } from "@/services/aiService";
@@ -12,13 +11,15 @@ interface TodoListProps {
   onAddTodo?: (title: string, description: string) => void;
   onToggleTodo?: (id: string) => void;
   onDeleteTodo?: (id: string) => void;
+  isCustomList?: boolean;
 }
 
 const TodoList: React.FC<TodoListProps> = ({ 
   items: initialItems = [], 
   onAddTodo,
   onToggleTodo,
-  onDeleteTodo
+  onDeleteTodo,
+  isCustomList = false
 }) => {
   const [items, setItems] = useState<TodoItem[]>(initialItems);
   const [newTodoText, setNewTodoText] = useState("");
@@ -56,11 +57,9 @@ const TodoList: React.FC<TodoListProps> = ({
     }
   };
   
-  // Group items by source (AI generated or custom)
   const aiGeneratedItems = items.filter(item => !item.isCustom);
   const customItems = items.filter(item => item.isCustom);
   
-  // Group items by category for the active tab
   const activeItems = activeTab === "ai" ? aiGeneratedItems : customItems;
   
   const groupedItems = {
@@ -100,7 +99,6 @@ const TodoList: React.FC<TodoListProps> = ({
     }
   };
   
-  // Calculate completion percentage for active items
   const completedCount = activeItems.filter(item => item.completed).length;
   const completionPercentage = activeItems.length > 0 ? Math.round((completedCount / activeItems.length) * 100) : 0;
   
