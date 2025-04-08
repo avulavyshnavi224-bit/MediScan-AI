@@ -1,3 +1,4 @@
+
 // Mock AI service for prescription analysis
 // In a real application, this would connect to a backend service or API
 
@@ -15,6 +16,7 @@ export interface TodoItem {
   category: 'medication' | 'appointment' | 'lifestyle' | 'test';
   dueDate?: Date;
   completed: boolean;
+  isCustom?: boolean;
 }
 
 export interface WorkoutPlan {
