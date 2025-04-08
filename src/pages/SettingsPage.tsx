@@ -1,14 +1,14 @@
 
 import React from "react";
-import Layout from "@/components/Layout/Layout";
+import { Container } from "@/components/ui/container";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BellRing, Moon, Sun, User, Shield, Bell } from "lucide-react";
 
 const SettingsPage: React.FC = () => {
   return (
-    <Layout>
-      <div className="healthcare-container">
+    <Container>
+      <div className="p-6">
         <div className="mb-8 animate-fade-in">
           <h1 className="text-3xl font-bold text-gradient">Settings</h1>
           <p className="text-muted-foreground mt-1">Manage your account preferences</p>
@@ -142,7 +142,7 @@ const SettingsPage: React.FC = () => {
           </Card>
         </div>
       </div>
-    </Layout>
+    </Container>
   );
 };
 
