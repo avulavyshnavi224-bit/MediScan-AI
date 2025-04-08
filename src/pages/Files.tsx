@@ -5,7 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, File, FileText, Image, FilePlus } from "lucide-react";
+import { Upload, File, FileText, Image, FilePlus, FolderPlus, Folder } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Define the FileItem interface
@@ -17,6 +17,13 @@ interface FileItem {
   uploadDate: string;
   url: string;
   category: 'prescription' | 'report' | 'other';
+  folderId: string | null;
+}
+
+interface FolderItem {
+  id: string;
+  name: string;
+  createdDate: string;
 }
 
 const Files: React.FC = () => {
@@ -28,7 +35,8 @@ const Files: React.FC = () => {
       size: "1.2 MB",
       uploadDate: "2025-07-12",
       url: "#",
-      category: "prescription"
+      category: "prescription",
+      folderId: "folder-1"
     },
     {
       id: "2",
@@ -37,7 +45,8 @@ const Files: React.FC = () => {
       size: "3.4 MB",
       uploadDate: "2025-06-28",
       url: "#",
-      category: "report"
+      category: "report",
+      folderId: "folder-2"
     },
     {
       id: "3",
@@ -46,12 +55,29 @@ const Files: React.FC = () => {
       size: "5.1 MB",
       uploadDate: "2025-06-15",
       url: "#",
-      category: "report"
+      category: "report",
+      folderId: null
     }
   ]);
 
+  const [folders, setFolders] = useState<FolderItem[]>([
+    {
+      id: "folder-1",
+      name: "Prescriptions",
+      createdDate: "2025-06-10"
+    },
+    {
+      id: "folder-2",
+      name: "Lab Reports",
+      createdDate: "2025-06-15"
+    }
+  ]);
+
+  const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [selectedTab, setSelectedTab] = useState("all");
+  const [showNewFolderInput, setShowNewFolderInput] = useState(false);
+  const [newFolderName, setNewFolderName] = useState("");
   const { toast } = useToast();
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -67,7 +93,8 @@ const Files: React.FC = () => {
           size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
           uploadDate: new Date().toISOString().split('T')[0],
           url: "#",
-          category: file.name.toLowerCase().includes('prescription') ? 'prescription' : 'report'
+          category: file.name.toLowerCase().includes('prescription') ? 'prescription' : 'report',
+          folderId: activeFolderId
         };
       });
       
@@ -104,7 +131,8 @@ const Files: React.FC = () => {
           size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
           uploadDate: new Date().toISOString().split('T')[0],
           url: "#",
-          category: file.name.toLowerCase().includes('prescription') ? 'prescription' : 'report'
+          category: file.name.toLowerCase().includes('prescription') ? 'prescription' : 'report',
+          folderId: activeFolderId
         };
       });
       
@@ -135,9 +163,55 @@ const Files: React.FC = () => {
     }
   };
 
+  const createNewFolder = () => {
+    if (newFolderName.trim()) {
+      const newFolder: FolderItem = {
+        id: `folder-${Date.now()}`,
+        name: newFolderName.trim(),
+        createdDate: new Date().toISOString().split('T')[0]
+      };
+      
+      setFolders([...folders, newFolder]);
+      setNewFolderName("");
+      setShowNewFolderInput(false);
+      
+      toast({
+        title: "Folder Created",
+        description: `Created folder "${newFolderName.trim()}"`,
+      });
+    }
+  };
+
+  const deleteFolder = (id: string) => {
+    // Move files from this folder to "no folder"
+    const updatedFiles = files.map(file => {
+      if (file.folderId === id) {
+        return { ...file, folderId: null };
+      }
+      return file;
+    });
+    
+    setFiles(updatedFiles);
+    setFolders(folders.filter(folder => folder.id !== id));
+    
+    if (activeFolderId === id) {
+      setActiveFolderId(null);
+    }
+    
+    toast({
+      title: "Folder Deleted",
+      description: "The folder has been removed successfully",
+    });
+  };
+
   const filteredFiles = files.filter(file => {
-    if (selectedTab === "all") return true;
-    return file.category === selectedTab;
+    // First filter by selected tab
+    const categoryMatch = selectedTab === "all" || file.category === selectedTab;
+    
+    // Then filter by active folder if any
+    const folderMatch = activeFolderId === null || file.folderId === activeFolderId;
+    
+    return categoryMatch && folderMatch;
   });
 
   return (
@@ -146,9 +220,77 @@ const Files: React.FC = () => {
         <h1 className="text-3xl font-bold text-gradient mb-4">Medical Files</h1>
         <p className="text-muted-foreground mb-8">Upload and manage your medical reports and prescriptions</p>
         
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* Folders sidebar */}
           <div className="lg:col-span-1">
             <Card className="glass-card">
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle>Folders</CardTitle>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={() => setShowNewFolderInput(!showNewFolderInput)}
+                >
+                  <FolderPlus size={16} />
+                </Button>
+              </CardHeader>
+              <CardContent>
+                {showNewFolderInput && (
+                  <div className="flex mb-4">
+                    <input
+                      type="text"
+                      className="flex-1 bg-background border border-border rounded-l-md px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                      placeholder="Folder name"
+                      value={newFolderName}
+                      onChange={(e) => setNewFolderName(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && createNewFolder()}
+                    />
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="rounded-l-none"
+                      onClick={createNewFolder}
+                    >
+                      Add
+                    </Button>
+                  </div>
+                )}
+                
+                <div className="space-y-1">
+                  <Button
+                    variant={activeFolderId === null ? "secondary" : "ghost"}
+                    className="w-full justify-start font-normal"
+                    onClick={() => setActiveFolderId(null)}
+                  >
+                    <Folder className="mr-2 h-4 w-4" />
+                    All Files
+                  </Button>
+                  
+                  {folders.map(folder => (
+                    <div key={folder.id} className="flex items-center group">
+                      <Button
+                        variant={activeFolderId === folder.id ? "secondary" : "ghost"}
+                        className="w-full justify-start font-normal"
+                        onClick={() => setActiveFolderId(folder.id)}
+                      >
+                        <Folder className="mr-2 h-4 w-4" />
+                        {folder.name}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={() => deleteFolder(folder.id)}
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card className="glass-card mt-6">
               <CardHeader>
                 <CardTitle>Upload Files</CardTitle>
                 <CardDescription>
@@ -187,10 +329,16 @@ const Files: React.FC = () => {
             </Card>
           </div>
           
-          <div className="lg:col-span-2">
+          {/* Files list */}
+          <div className="lg:col-span-3">
             <Card className="glass-card">
               <CardHeader>
-                <CardTitle>Your Files</CardTitle>
+                <CardTitle>
+                  {activeFolderId 
+                    ? `Files in ${folders.find(f => f.id === activeFolderId)?.name || 'Selected Folder'}`
+                    : 'Your Files'
+                  }
+                </CardTitle>
                 <Tabs defaultValue="all" value={selectedTab} onValueChange={setSelectedTab} className="w-full">
                   <TabsList className="grid w-full grid-cols-3">
                     <TabsTrigger value="all">All Files</TabsTrigger>

@@ -1,11 +1,11 @@
 
 import React, { useState } from "react";
-import Header from "@/components/Layout/Header";
 import DoctorCard from "@/components/Appointment/DoctorCard";
 import AppointmentForm from "@/components/Appointment/AppointmentForm";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, Filter } from "lucide-react";
+import { Container } from "@/components/ui/container";
 
 // Mock doctor data
 const doctors = [
@@ -55,53 +55,50 @@ const Appointments: React.FC = () => {
   const selectedDoctorData = doctors.find(doctor => doctor.id === selectedDoctor);
   
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-grow">
-        <div className="healthcare-container py-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Find a Doctor</h1>
-            <p className="text-gray-600">Book appointments with qualified healthcare professionals</p>
-          </div>
-          
-          <div className="flex flex-col md:flex-row gap-4 mb-6">
-            <div className="relative flex-grow">
-              <Search className="absolute left-3 top-3 text-gray-400" />
-              <Input
-                placeholder="Search by doctor name or specialty"
-                className="pl-10"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-            <Button variant="outline" className="flex items-center">
-              <Filter className="mr-2 h-4 w-4" />
-              Filter
-            </Button>
-          </div>
-          
-          <div className="space-y-4">
-            {filteredDoctors.length > 0 ? (
-              filteredDoctors.map(doctor => (
-                <DoctorCard
-                  key={doctor.id}
-                  id={doctor.id}
-                  name={doctor.name}
-                  specialty={doctor.specialty}
-                  rating={doctor.rating}
-                  availability={doctor.availability}
-                  imageUrl={doctor.imageUrl}
-                  onClick={handleBookAppointment}
-                />
-              ))
-            ) : (
-              <div className="text-center py-10 bg-gray-50 rounded-lg">
-                <p className="text-gray-600">No doctors found matching your search.</p>
-              </div>
-            )}
-          </div>
+    <Container>
+      <div className="p-6">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gradient mb-2">Find a Doctor</h1>
+          <p className="text-muted-foreground">Book appointments with qualified healthcare professionals</p>
         </div>
-      </main>
+        
+        <div className="flex flex-col md:flex-row gap-4 mb-6">
+          <div className="relative flex-grow">
+            <Search className="absolute left-3 top-3 text-gray-400" />
+            <Input
+              placeholder="Search by doctor name or specialty"
+              className="pl-10"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <Button variant="outline" className="flex items-center">
+            <Filter className="mr-2 h-4 w-4" />
+            Filter
+          </Button>
+        </div>
+        
+        <div className="space-y-4">
+          {filteredDoctors.length > 0 ? (
+            filteredDoctors.map(doctor => (
+              <DoctorCard
+                key={doctor.id}
+                id={doctor.id}
+                name={doctor.name}
+                specialty={doctor.specialty}
+                rating={doctor.rating}
+                availability={doctor.availability}
+                imageUrl={doctor.imageUrl}
+                onClick={handleBookAppointment}
+              />
+            ))
+          ) : (
+            <div className="text-center py-10 bg-gray-50 rounded-lg">
+              <p className="text-gray-600">No doctors found matching your search.</p>
+            </div>
+          )}
+        </div>
+      </div>
       
       {selectedDoctor && selectedDoctorData && (
         <AppointmentForm
@@ -111,7 +108,7 @@ const Appointments: React.FC = () => {
           onClose={closeAppointmentForm}
         />
       )}
-    </div>
+    </Container>
   );
 };
 

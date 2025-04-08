@@ -48,14 +48,14 @@ const SideNav: React.FC = () => {
       {/* Sidebar */}
       <aside 
         className={cn(
-          "fixed md:sticky top-0 left-0 bottom-0 z-30 md:z-0 w-64 md:w-16 hover:md:w-64 bg-sidebar border-r border-border transition-all duration-300 ease-in-out",
+          "fixed md:sticky top-0 left-0 bottom-0 z-30 md:z-0 w-64 md:w-64 bg-sidebar border-r border-border transition-all duration-300 ease-in-out",
           expanded ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         )}
       >
         <div className="flex flex-col h-full py-6">
           <div className="px-4 mb-6 flex items-center">
             <ActivityIcon className="h-8 w-8 text-primary shrink-0" />
-            <span className="text-lg font-bold text-gradient ml-2 md:opacity-0 md:group-hover:opacity-100 whitespace-nowrap md:hover:opacity-100 transition-opacity">AICare</span>
+            <span className="text-lg font-bold text-gradient ml-2 whitespace-nowrap transition-opacity">AICare</span>
           </div>
           
           <nav className="flex-1">
@@ -73,7 +73,7 @@ const SideNav: React.FC = () => {
                     onClick={() => setExpanded(false)}
                   >
                     <span className="shrink-0">{item.icon}</span>
-                    <span className="ml-3 md:opacity-0 md:group-hover:opacity-100 whitespace-nowrap md:hover:opacity-100 transition-opacity">{item.label}</span>
+                    <span className="ml-3 whitespace-nowrap transition-opacity">{item.label}</span>
                   </Link>
                 </li>
               ))}
