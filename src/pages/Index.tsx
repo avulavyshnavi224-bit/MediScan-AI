@@ -2,14 +2,20 @@
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Index: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   
   useEffect(() => {
-    // Redirect to the Home page
-    navigate("/");
-  }, [navigate]);
+    // Redirect to the Home page if signed in, otherwise to sign in
+    if (user) {
+      navigate("/");
+    } else {
+      navigate("/signin");
+    }
+  }, [navigate, user]);
   
   return (
     <div className="min-h-screen flex items-center justify-center">

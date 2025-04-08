@@ -13,9 +13,9 @@ import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 import TodosPage from "./pages/TodosPage";
 import WorkoutsPage from "./pages/WorkoutsPage";
-import AdminPanel from "./pages/AdminPanel";
 import SettingsPage from "./pages/SettingsPage";
 import SignIn from "./pages/SignIn";
+import Files from "./pages/Files";
 import { useAuth } from "./contexts/AuthContext";
 
 const queryClient = new QueryClient();
@@ -43,7 +43,7 @@ const AppRoutes = () => {
       <Route path="/todos" element={<ProtectedRoute><TodosPage /></ProtectedRoute>} />
       <Route path="/workouts" element={<ProtectedRoute><WorkoutsPage /></ProtectedRoute>} />
       <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-      <Route path="/admin" element={<ProtectedRoute><AdminPanel /></ProtectedRoute>} />
+      <Route path="/files" element={<ProtectedRoute><Files /></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>

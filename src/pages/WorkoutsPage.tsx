@@ -3,30 +3,13 @@ import React from "react";
 import { Container } from "@/components/ui/container";
 import WorkoutPlan from "@/components/Workout/WorkoutPlan";
 import { useToast } from "@/hooks/use-toast";
-
-// Define the correct WorkoutPlan interface based on the component's requirements
-interface WorkoutPlan {
-  title: string;
-  description: string;
-  condition: string;
-  goal: string;
-  duration: string;
-  frequency: string;
-  exercises: {
-    name: string;
-    duration: string;
-    frequency: string;
-    description: string;
-  }[];
-  recommendations: string;
-  precautions: string;
-}
+import { WorkoutPlan as WorkoutPlanType } from "@/services/aiService";
 
 const WorkoutsPage: React.FC = () => {
   const { toast } = useToast();
 
-  // Sample workout plan with all required properties
-  const sampleWorkoutPlan: WorkoutPlan = {
+  // Sample workout plan that matches the required interface
+  const sampleWorkoutPlan: WorkoutPlanType = {
     title: "Cardiovascular Health Improvement Plan",
     description: "A specialized workout routine designed to improve heart health and circulation.",
     condition: "Mild cardiovascular issues",
@@ -36,20 +19,20 @@ const WorkoutsPage: React.FC = () => {
     exercises: [
       {
         name: "Brisk Walking",
-        duration: "30 minutes",
-        frequency: "Daily",
+        sets: 1,
+        reps: 1,
         description: "Maintain a pace that elevates heart rate slightly but still allows conversation."
       },
       {
         name: "Swimming",
-        duration: "20 minutes",
-        frequency: "Twice a week",
+        sets: 3,
+        reps: 10,
         description: "Low-impact exercise excellent for cardiovascular health."
       },
       {
         name: "Cycling",
-        duration: "25 minutes",
-        frequency: "Three times a week",
+        sets: 3,
+        reps: 15,
         description: "Stationary or outdoor cycling at moderate intensity."
       }
     ],
@@ -57,7 +40,7 @@ const WorkoutsPage: React.FC = () => {
     precautions: "Stop immediately if you experience chest pain, severe shortness of breath, or dizziness."
   };
 
-  const handleSaveWorkout = (workout: WorkoutPlan) => {
+  const handleSaveWorkout = (workout: WorkoutPlanType) => {
     toast({
       title: "Workout Saved",
       description: "Your workout plan has been saved successfully.",
