@@ -7,55 +7,50 @@ import { BellRing, Moon, Sun, User, Shield, Bell } from "lucide-react";
 
 const SettingsPage: React.FC = () => {
   return (
-    <Container>
+    <Container className="bg-black min-h-screen">
       <div className="p-6">
-        <div className="mb-8 animate-fade-in">
-          <h1 className="text-3xl font-bold text-gradient">Settings</h1>
-          <p className="text-muted-foreground mt-1">Manage your account preferences</p>
-        </div>
-        
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-scale-in">
-          <Card className="glass-card">
+          <Card className="settings-glass-card">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-gray-200">
                 <User size={18} />
                 <span>Account Settings</span>
               </CardTitle>
-              <CardDescription>Manage your personal information</CardDescription>
+              <CardDescription className="text-gray-400">Manage your personal information</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <label className="text-sm text-muted-foreground">Email Address</label>
+                <label className="text-sm text-gray-400">Email Address</label>
                 <input 
                   type="email"
                   value="user@example.com"
-                  className="w-full p-2 rounded-md bg-sidebar-accent text-white border border-border"
+                  className="w-full p-2 rounded-md bg-black/60 text-gray-200 border border-gray-700"
                   readOnly
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm text-muted-foreground">Name</label>
+                <label className="text-sm text-gray-400">Name</label>
                 <input 
                   type="text"
                   value="John Doe"
-                  className="w-full p-2 rounded-md bg-sidebar-accent text-white border border-border"
+                  className="w-full p-2 rounded-md bg-black/60 text-gray-200 border border-gray-700"
                 />
               </div>
-              <Button className="w-full">Update Profile</Button>
+              <Button className="w-full settings-btn hover:text-black">Update Profile</Button>
             </CardContent>
           </Card>
           
-          <Card className="glass-card">
+          <Card className="settings-glass-card">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-gray-200">
                 <BellRing size={18} />
                 <span>Notification Settings</span>
               </CardTitle>
-              <CardDescription>Control how you receive notifications</CardDescription>
+              <CardDescription className="text-gray-400">Control how you receive notifications</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 text-gray-200">
                   <Bell size={18} />
                   <span>Appointment Reminders</span>
                 </div>
@@ -65,7 +60,7 @@ const SettingsPage: React.FC = () => {
                 </label>
               </div>
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 text-gray-200">
                   <Bell size={18} />
                   <span>Medication Reminders</span>
                 </div>
@@ -75,7 +70,7 @@ const SettingsPage: React.FC = () => {
                 </label>
               </div>
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 text-gray-200">
                   <Bell size={18} />
                   <span>Health Tips</span>
                 </div>
@@ -87,52 +82,52 @@ const SettingsPage: React.FC = () => {
             </CardContent>
           </Card>
           
-          <Card className="glass-card">
+          <Card className="settings-glass-card">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-gray-200">
                 <Shield size={18} />
                 <span>Privacy & Security</span>
               </CardTitle>
-              <CardDescription>Manage your security preferences</CardDescription>
+              <CardDescription className="text-gray-400">Manage your security preferences</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Button variant="outline" className="w-full">Change Password</Button>
+                <Button variant="outline" className="w-full settings-btn hover:text-black">Change Password</Button>
               </div>
               <div className="space-y-2">
-                <Button variant="outline" className="w-full">Two-Factor Authentication</Button>
+                <Button variant="outline" className="w-full settings-btn hover:text-black">Two-Factor Authentication</Button>
               </div>
               <div className="space-y-2">
-                <Button variant="outline" className="w-full text-destructive hover:text-destructive">Delete Account</Button>
+                <Button variant="outline" className="w-full text-destructive hover:text-black settings-btn">Delete Account</Button>
               </div>
             </CardContent>
           </Card>
           
-          <Card className="glass-card">
+          <Card className="settings-glass-card">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-gray-200">
                 <Sun size={18} />
                 <span>Appearance</span>
               </CardTitle>
-              <CardDescription>Customize how AICare looks</CardDescription>
+              <CardDescription className="text-gray-400">Customize how AICare looks</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <label className="text-sm text-muted-foreground">Theme</label>
+                <label className="text-sm text-gray-400">Theme</label>
                 <div className="grid grid-cols-2 gap-2">
-                  <Button variant="outline" className="flex items-center justify-center gap-2 border-primary">
+                  <Button variant="outline" className="flex items-center justify-center gap-2 border-primary settings-btn hover:text-black">
                     <Moon size={16} />
                     <span>Dark</span>
                   </Button>
-                  <Button variant="outline" className="flex items-center justify-center gap-2">
+                  <Button variant="outline" className="flex items-center justify-center gap-2 settings-btn hover:text-black">
                     <Sun size={16} />
                     <span>Light</span>
                   </Button>
                 </div>
               </div>
               <div className="space-y-2">
-                <label className="text-sm text-muted-foreground">Font Size</label>
-                <select className="w-full p-2 rounded-md bg-sidebar-accent text-white border border-border">
+                <label className="text-sm text-gray-400">Font Size</label>
+                <select className="w-full p-2 rounded-md bg-black/60 text-gray-200 border border-gray-700">
                   <option>Small</option>
                   <option selected>Medium</option>
                   <option>Large</option>
