@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { ClerkProvider } from "@clerk/clerk-react";
 import App from './App.tsx';
 import './index.css';
+import { toast } from 'sonner';
 
 // Get the Clerk publishable key from environment variables
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
@@ -14,13 +15,18 @@ const isDefaultKey = CLERK_PUBLISHABLE_KEY === "pk_test_your_actual_publishable_
                      CLERK_PUBLISHABLE_KEY.includes("replace_with");
 
 if (!CLERK_PUBLISHABLE_KEY) {
-  console.error("Missing Clerk Publishable Key in .env file");
+  toast.error("Missing Clerk Publishable Key", {
+    description: "Please add your Clerk key in the .env file.",
+    duration: 5000
+  });
 } else if (isDefaultKey) {
-  console.warn("You are using the default Clerk Publishable Key placeholder. Please update it in your .env file with your actual key from the Clerk dashboard at https://dashboard.clerk.com/");
+  toast.warning("Default Clerk Publishable Key Detected", {
+    description: "Please update the key in your .env file from https://dashboard.clerk.com",
+    duration: 5000
+  });
 }
 
 // If it's a development environment and using a default key, use a mock key
-// This ensures the app can still render for demonstration purposes
 const effectiveKey = import.meta.env.DEV && isDefaultKey 
   ? "pk_test_Y2xlcmsuY2xlcmsuZGV2JA" // Special mock key for development only
   : CLERK_PUBLISHABLE_KEY;
