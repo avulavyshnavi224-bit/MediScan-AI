@@ -1,11 +1,13 @@
 
 import React, { createContext, useContext } from "react";
 import { useUser, useAuth as useClerkAuth } from "@clerk/clerk-react";
+import { toast } from "sonner";
 
 type User = {
   id: string;
   name: string;
   email: string;
+  profileImageUrl?: string;
 };
 
 type AuthContextType = {
@@ -24,7 +26,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const user = clerkUser ? {
     id: clerkUser.id,
     name: clerkUser.fullName || clerkUser.username || clerkUser.firstName || "",
-    email: clerkUser.primaryEmailAddress?.emailAddress || ""
+    email: clerkUser.primaryEmailAddress?.emailAddress || "",
+    profileImageUrl: clerkUser.imageUrl
   } : null;
 
   return (
@@ -33,7 +36,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user, 
         isLoading: !isLoaded, 
         signOut: async () => {
-          await signOut();
+          try {
+            await signOut();
+            toast.success("Signed out successfully");
+          } catch (error) {
+            console.error("Error signing out:", error);
+            toast.error("Failed to sign out");
+          }
         }
       }}
     >
