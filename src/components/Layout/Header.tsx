@@ -3,13 +3,10 @@ import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ActivityIcon, Bell, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/contexts/AuthContext";
-import { UserButton } from "@clerk/clerk-react";
 import { Input } from "@/components/ui/input";
  
 const Header: React.FC = () => {
   const location = useLocation();
-  const { user } = useAuth();
   
   return (
     <header className="bg-black/60 backdrop-blur-xl border-b border-white/10 z-40 sticky top-0 shadow-lg">
@@ -34,22 +31,6 @@ const Header: React.FC = () => {
               <Bell size={18} />
               <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary"></span>
             </Button>
-            
-            {user && (
-              <div className="flex items-center gap-3">
-                <span className="text-sm text-muted-foreground mr-2 hidden md:inline-block">
-                  {user.name}
-                </span>
-                <UserButton
-                  appearance={{
-                    elements: {
-                      userButtonAvatarBox: "h-9 w-9 border border-white/20 shadow-md",
-                      userButtonTrigger: "hover:bg-primary/10 rounded-full transition-colors"
-                    }
-                  }}
-                />
-              </div>
-            )}
           </div>
         </div>
       </div>

@@ -8,14 +8,11 @@ import {
   ChevronLeft, ChevronRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useAuth } from "@/contexts/AuthContext";
 
 const SideNav: React.FC = () => {
   const [expanded, setExpanded] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
-  const { user } = useAuth();
   
   const isActive = (path: string) => {
     return location.pathname === path;
@@ -29,6 +26,7 @@ const SideNav: React.FC = () => {
     { path: "/todos", icon: <List size={20} />, label: "Todo List" },
     { path: "/workouts", icon: <Dumbbell size={20} />, label: "Workouts" },
     { path: "/settings", icon: <Settings size={20} />, label: "Settings" },
+    { path: "/profile", icon: <User size={20} />, label: "Profile" },
   ];
 
   return (
@@ -92,33 +90,6 @@ const SideNav: React.FC = () => {
               ))}
             </ul>
           </nav>
-          
-          {/* Profile section at the bottom */}
-          <div className="mt-auto border-t border-border pt-4 px-2">
-            <Link
-              to="/profile"
-              className={cn(
-                "flex items-center px-2 py-2 rounded-md text-sm font-medium transition-colors",
-                isActive("/profile") 
-                  ? "bg-primary/20 text-primary" 
-                  : "text-muted-foreground hover:text-white hover:bg-sidebar-accent"
-              )}
-            >
-              <Avatar className="h-8 w-8">
-                <AvatarImage src="" />
-                <AvatarFallback className="bg-primary/20 text-primary-foreground">
-                  {user?.name?.charAt(0) || "U"}
-                </AvatarFallback>
-              </Avatar>
-              <div className={cn(
-                "ml-3", 
-                collapsed ? "md:hidden" : "md:block"
-              )}>
-                <p className="text-sm font-medium">{user?.name || "User"}</p>
-                <p className="text-xs text-muted-foreground">View Profile</p>
-              </div>
-            </Link>
-          </div>
         </div>
       </aside>
     </>
