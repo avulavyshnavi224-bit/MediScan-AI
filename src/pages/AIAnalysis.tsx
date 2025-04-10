@@ -169,86 +169,88 @@ const AIAnalysis: React.FC = () => {
                       <span>Upload</span>
                     </TabsTrigger>
                   </TabsList>
+                  
+                  <TabsContent value="text" className="mt-0">
+                    <div className="space-y-4">
+                      <Textarea
+                        placeholder="Enter patient conversation or notes here..."
+                        className="min-h-[200px] bg-black/20 border-white/10 text-white"
+                        value={textInput}
+                        onChange={(e) => setTextInput(e.target.value)}
+                      />
+                      <Button 
+                        onClick={handleAnalyzeText} 
+                        className="w-full bg-gradient-to-r from-blue-600 to-primary hover:opacity-90"
+                        disabled={isAnalyzing || !textInput.trim()}
+                      >
+                        {isAnalyzing ? "Analyzing..." : "Analyze Text"}
+                      </Button>
+                    </div>
+                  </TabsContent>
+                  
+                  <TabsContent value="record" className="mt-0">
+                    <div className="space-y-6 flex flex-col items-center text-center">
+                      <div className="w-24 h-24 bg-black/20 rounded-full flex items-center justify-center">
+                        <Mic className="h-10 w-10 text-white" />
+                      </div>
+                      
+                      {isRecording && (
+                        <div className="w-full flex justify-center mb-4">
+                          <Activity className="h-12 w-full text-primary animate-pulse" />
+                        </div>
+                      )}
+                      
+                      {isRecording && (
+                        <div className="flex items-center gap-2">
+                          <AlarmClock className="h-5 w-5 text-red-500" />
+                          <span className="text-white font-mono">{recordingSeconds}s</span>
+                        </div>
+                      )}
+                      
+                      <Button 
+                        onClick={isRecording ? handleStopRecording : handleStartRecording}
+                        className={`w-full ${isRecording ? 'bg-red-500 hover:bg-red-600' : 'bg-gradient-to-r from-blue-600 to-primary hover:opacity-90'}`}
+                        disabled={isAnalyzing}
+                      >
+                        {isRecording ? "Stop Recording" : "Start Recording"}
+                      </Button>
+                    </div>
+                  </TabsContent>
+                  
+                  <TabsContent value="upload" className="mt-0">
+                    <div className="space-y-4">
+                      <div 
+                        className="border-2 border-dashed border-white/10 rounded-lg p-8 text-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-colors"
+                        onClick={() => document.getElementById('audio-upload')?.click()}
+                      >
+                        <input
+                          id="audio-upload"
+                          type="file"
+                          accept="audio/*,video/*"
+                          className="hidden"
+                          onChange={handleFileUpload}
+                          disabled={isAnalyzing}
+                        />
+                        <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                        <h3 className="text-lg font-semibold mb-2 text-white">Upload Audio File</h3>
+                        <p className="text-gray-400 text-sm mb-4">
+                          Upload audio recordings of patient interactions
+                        </p>
+                        <Button disabled={isAnalyzing} className="w-full bg-gradient-to-r from-blue-600 to-primary hover:opacity-90">
+                          {isAnalyzing ? "Processing..." : "Select File"}
+                        </Button>
+                      </div>
+                      
+                      <div className="text-sm text-gray-500">
+                        <p>Supported formats: MP3, WAV, M4A, MP4</p>
+                      </div>
+                    </div>
+                  </TabsContent>
                 </Tabs>
               </CardHeader>
               
               <CardContent className="space-y-4">
-                <TabsContent value="text" className="mt-0">
-                  <div className="space-y-4">
-                    <Textarea
-                      placeholder="Enter patient conversation or notes here..."
-                      className="min-h-[200px] bg-black/20 border-white/10 text-white"
-                      value={textInput}
-                      onChange={(e) => setTextInput(e.target.value)}
-                    />
-                    <Button 
-                      onClick={handleAnalyzeText} 
-                      className="w-full bg-gradient-to-r from-blue-600 to-primary hover:opacity-90"
-                      disabled={isAnalyzing || !textInput.trim()}
-                    >
-                      {isAnalyzing ? "Analyzing..." : "Analyze Text"}
-                    </Button>
-                  </div>
-                </TabsContent>
-                
-                <TabsContent value="record" className="mt-0">
-                  <div className="space-y-6 flex flex-col items-center text-center">
-                    <div className="w-24 h-24 bg-black/20 rounded-full flex items-center justify-center">
-                      <Mic className="h-10 w-10 text-white" />
-                    </div>
-                    
-                    {isRecording && (
-                      <div className="w-full flex justify-center mb-4">
-                        <Activity className="h-12 w-full text-primary animate-pulse" />
-                      </div>
-                    )}
-                    
-                    {isRecording && (
-                      <div className="flex items-center gap-2">
-                        <AlarmClock className="h-5 w-5 text-red-500" />
-                        <span className="text-white font-mono">{recordingSeconds}s</span>
-                      </div>
-                    )}
-                    
-                    <Button 
-                      onClick={isRecording ? handleStopRecording : handleStartRecording}
-                      className={`w-full ${isRecording ? 'bg-red-500 hover:bg-red-600' : 'bg-gradient-to-r from-blue-600 to-primary hover:opacity-90'}`}
-                      disabled={isAnalyzing}
-                    >
-                      {isRecording ? "Stop Recording" : "Start Recording"}
-                    </Button>
-                  </div>
-                </TabsContent>
-                
-                <TabsContent value="upload" className="mt-0">
-                  <div className="space-y-4">
-                    <div 
-                      className="border-2 border-dashed border-white/10 rounded-lg p-8 text-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-colors"
-                      onClick={() => document.getElementById('audio-upload')?.click()}
-                    >
-                      <input
-                        id="audio-upload"
-                        type="file"
-                        accept="audio/*,video/*"
-                        className="hidden"
-                        onChange={handleFileUpload}
-                        disabled={isAnalyzing}
-                      />
-                      <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-                      <h3 className="text-lg font-semibold mb-2 text-white">Upload Audio File</h3>
-                      <p className="text-gray-400 text-sm mb-4">
-                        Upload audio recordings of patient interactions
-                      </p>
-                      <Button disabled={isAnalyzing} className="w-full bg-gradient-to-r from-blue-600 to-primary hover:opacity-90">
-                        {isAnalyzing ? "Processing..." : "Select File"}
-                      </Button>
-                    </div>
-                    
-                    <div className="text-sm text-gray-500">
-                      <p>Supported formats: MP3, WAV, M4A, MP4</p>
-                    </div>
-                  </div>
-                </TabsContent>
+                {/* CardContent is now empty as TabsContent moved inside Tabs component */}
               </CardContent>
             </Card>
           </div>
