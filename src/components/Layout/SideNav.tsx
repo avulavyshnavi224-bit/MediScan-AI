@@ -5,7 +5,7 @@ import {
   ActivityIcon, Calendar, FileText, User, 
   List, Dumbbell, LayoutDashboard, Settings,
   Menu, X, FolderOpen, ChevronDown, ChevronUp,
-  ChevronLeft, ChevronRight
+  ChevronLeft, ChevronRight, BrainCircuit
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +25,7 @@ const SideNav: React.FC = () => {
     { path: "/files", icon: <FolderOpen size={20} />, label: "Files" },
     { path: "/todos", icon: <List size={20} />, label: "Todo List" },
     { path: "/workouts", icon: <Dumbbell size={20} />, label: "Workouts" },
+    { path: "/ai-analysis", icon: <BrainCircuit size={20} />, label: "AI Analysis" },
     { path: "/settings", icon: <Settings size={20} />, label: "Settings" },
     { path: "/profile", icon: <User size={20} />, label: "Profile" },
   ];

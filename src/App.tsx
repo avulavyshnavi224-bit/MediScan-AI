@@ -15,6 +15,7 @@ import TodosPage from "./pages/TodosPage";
 import WorkoutsPage from "./pages/WorkoutsPage";
 import SettingsPage from "./pages/SettingsPage";
 import Files from "./pages/Files";
+import AIAnalysis from "./pages/AIAnalysis";
 
 const queryClient = new QueryClient();
 
@@ -37,6 +38,7 @@ const AppRoutes = () => {
       <Route path="/profile" element={<Layout><Profile /></Layout>} />
       <Route path="/files" element={<Layout><Files /></Layout>} />
       <Route path="/settings" element={<Layout><SettingsPage /></Layout>} />
+      <Route path="/ai-analysis" element={<Layout><AIAnalysis /></Layout>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
