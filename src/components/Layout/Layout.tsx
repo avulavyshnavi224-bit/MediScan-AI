@@ -42,7 +42,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       <Header />
       <div className="flex flex-1 relative">
         <SideNav />
-        <main className="flex-1 pt-16 md:pl-64 min-h-screen">
+        <main className="flex-1 pt-16 md:pl-64 min-h-screen overflow-auto">
           {children}
         </main>
       </div>
