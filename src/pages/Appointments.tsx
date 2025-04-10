@@ -1,12 +1,13 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Container } from "@/components/ui/container";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Calendar, Clock, MapPin, User, Phone } from "lucide-react";
+import { Search, Calendar, Clock, MapPin, User, Phone, WifiOff, Wifi } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import AppointmentForm from "@/components/Appointment/AppointmentForm";
 
 // Mock doctor data
 const doctors = [
@@ -18,7 +19,8 @@ const doctors = [
     availability: ["Today, 2:00 PM", "Tomorrow, 10:30 AM"],
     address: "123 Medical Center, New York",
     distance: "2.5 miles",
-    imageUrl: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80"
+    imageUrl: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80",
+    isOnline: true
   },
   {
     id: "dr-2",
@@ -28,7 +30,8 @@ const doctors = [
     availability: ["Tomorrow, 1:15 PM", "Wed, 11:00 AM"],
     address: "456 Heart Center, New York",
     distance: "3.2 miles",
-    imageUrl: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=300&h=300&q=80"
+    imageUrl: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=300&h=300&q=80",
+    isOnline: false
   },
   {
     id: "dr-3",
@@ -38,7 +41,8 @@ const doctors = [
     availability: ["Thu, 9:30 AM", "Fri, 3:45 PM"],
     address: "789 Children's Hospital, New York",
     distance: "1.8 miles",
-    imageUrl: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=300&h=300&q=80"
+    imageUrl: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=300&h=300&q=80",
+    isOnline: true
   },
   {
     id: "dr-4",
@@ -48,7 +52,8 @@ const doctors = [
     availability: ["Mon, 11:00 AM", "Wed, 2:30 PM"],
     address: "321 Skin Care Center, New York",
     distance: "4.1 miles",
-    imageUrl: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=300&h=300&q=80"
+    imageUrl: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=300&h=300&q=80",
+    isOnline: false
   }
 ];
 
@@ -77,6 +82,7 @@ const upcomingAppointments = [
 const Appointments: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTab, setSelectedTab] = useState("find");
+  const [selectedDoctor, setSelectedDoctor] = useState<string | null>(null);
   const { toast } = useToast();
   
   const handleBookAppointment = (doctorId: string, timeSlot: string) => {
@@ -97,6 +103,16 @@ const Appointments: React.FC = () => {
     doctor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     doctor.specialty.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  const handleOpenAppointmentForm = (doctorId: string) => {
+    setSelectedDoctor(doctorId);
+  };
+
+  const handleCloseAppointmentForm = () => {
+    setSelectedDoctor(null);
+  };
+
+  const selectedDoctorData = doctors.find(doctor => doctor.id === selectedDoctor);
   
   return (
     <Container>
@@ -134,12 +150,25 @@ const Appointments: React.FC = () => {
                   <Card key={doctor.id} className="overflow-hidden bg-sidebar-accent/30 border-border">
                     <CardContent className="p-0">
                       <div className="flex flex-col sm:flex-row">
-                        <div className="w-full sm:w-1/3 h-40 sm:h-auto">
+                        <div className="w-full sm:w-1/3 h-40 sm:h-auto relative">
                           <img 
                             src={doctor.imageUrl} 
                             alt={doctor.name} 
                             className="w-full h-full object-cover"
                           />
+                          <div className="absolute top-2 right-2 flex items-center bg-black bg-opacity-60 text-white text-xs px-2 py-1 rounded-full">
+                            {doctor.isOnline ? (
+                              <>
+                                <Wifi className="h-3 w-3 mr-1 text-green-400" />
+                                <span>Online</span>
+                              </>
+                            ) : (
+                              <>
+                                <WifiOff className="h-3 w-3 mr-1 text-red-400" />
+                                <span>Offline</span>
+                              </>
+                            )}
+                          </div>
                         </div>
                         <div className="p-4 flex flex-col justify-between w-full sm:w-2/3">
                           <div>
@@ -179,6 +208,12 @@ const Appointments: React.FC = () => {
                                 </Button>
                               ))}
                             </div>
+                            <Button 
+                              className="w-full mt-3"
+                              onClick={() => handleOpenAppointmentForm(doctor.id)}
+                            >
+                              Book Appointment
+                            </Button>
                           </div>
                         </div>
                       </div>
@@ -254,6 +289,15 @@ const Appointments: React.FC = () => {
           </TabsContent>
         </Tabs>
       </div>
+
+      {selectedDoctor && selectedDoctorData && (
+        <AppointmentForm 
+          doctorId={selectedDoctorData.id} 
+          doctorName={selectedDoctorData.name} 
+          specialty={selectedDoctorData.specialty} 
+          onClose={handleCloseAppointmentForm} 
+        />
+      )}
     </Container>
   );
 };

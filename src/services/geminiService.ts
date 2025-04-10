@@ -342,46 +342,56 @@ export const generateMedicationInfo = async (medicationName: string): Promise<{
 
 // New functions to interact with Supabase
 export const getPrescriptionHistory = async () => {
-  const { data: prescriptions, error } = await supabase
-    .from('prescriptions')
-    .select('*')
-    .order('created_at', { ascending: false });
+  try {
+    const { data: prescriptions, error } = await supabase
+      .from('prescriptions')
+      .select('*')
+      .order('created_at', { ascending: false });
+      
+    if (error) {
+      console.error("Error fetching prescription history:", error);
+      throw new Error(error.message);
+    }
     
-  if (error) {
-    console.error("Error fetching prescription history:", error);
-    throw new Error(error.message);
+    return prescriptions;
+  } catch (error) {
+    console.error("Error in getPrescriptionHistory:", error);
+    return [];
   }
-  
-  return prescriptions;
 };
 
 export const getPrescriptionDetails = async (prescriptionId: string) => {
-  // Get the prescription basic info
-  const { data: prescription, error: prescriptionError } = await supabase
-    .from('prescriptions')
-    .select('*')
-    .eq('id', prescriptionId)
-    .single();
+  try {
+    // Get the prescription basic info
+    const { data: prescription, error: prescriptionError } = await supabase
+      .from('prescriptions')
+      .select('*')
+      .eq('id', prescriptionId)
+      .single();
+      
+    if (prescriptionError) {
+      console.error("Error fetching prescription details:", prescriptionError);
+      throw new Error(prescriptionError.message);
+    }
     
-  if (prescriptionError) {
-    console.error("Error fetching prescription details:", prescriptionError);
-    throw new Error(prescriptionError.message);
-  }
-  
-  // Get the detailed analysis data
-  const { data: analysis, error: analysisError } = await supabase
-    .from('prescription_analyses')
-    .select('analysis_data')
-    .eq('prescription_id', prescriptionId)
-    .single();
+    // Get the detailed analysis data
+    const { data: analysis, error: analysisError } = await supabase
+      .from('prescription_analyses')
+      .select('analysis_data')
+      .eq('prescription_id', prescriptionId)
+      .single();
+      
+    if (analysisError && analysisError.code !== 'PGRST116') { // PGRST116 is code for "no rows returned"
+      console.error("Error fetching prescription analysis:", analysisError);
+      throw new Error(analysisError.message);
+    }
     
-  if (analysisError && analysisError.code !== 'PGRST116') { // PGRST116 is code for "no rows returned"
-    console.error("Error fetching prescription analysis:", analysisError);
-    throw new Error(analysisError.message);
+    return {
+      ...prescription,
+      analysis: analysis?.analysis_data
+    };
+  } catch (error) {
+    console.error("Error in getPrescriptionDetails:", error);
+    return null;
   }
-  
-  return {
-    ...prescription,
-    analysis: analysis?.analysis_data
-  };
 };

@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ActivityIcon } from "lucide-react";
+import { AuthProvider } from "@/contexts/AuthContext";
 import Layout from "./components/Layout/Layout";
 import Home from "./pages/Home";
 import Appointments from "./pages/Appointments";
@@ -16,6 +17,7 @@ import WorkoutsPage from "./pages/WorkoutsPage";
 import SettingsPage from "./pages/SettingsPage";
 import Files from "./pages/Files";
 import AIAnalysis from "./pages/AIAnalysis";
+import Auth from "./pages/Auth";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +41,7 @@ const AppRoutes = () => {
       <Route path="/files" element={<Layout><Files /></Layout>} />
       <Route path="/settings" element={<Layout><SettingsPage /></Layout>} />
       <Route path="/ai-analysis" element={<Layout><AIAnalysis /></Layout>} />
+      <Route path="/auth" element={<Auth />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
@@ -46,13 +49,15 @@ const AppRoutes = () => {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
-    </TooltipProvider>
+    <AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </TooltipProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 

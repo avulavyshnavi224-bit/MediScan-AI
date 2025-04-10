@@ -219,15 +219,20 @@ export const getSavedWorkouts = async (): Promise<WorkoutPlan[]> => {
 
 // Helper function to get all user prescriptions
 export const getUserPrescriptions = async (): Promise<any[]> => {
-  const { data, error } = await supabase
-    .from('prescriptions')
-    .select('*')
-    .order('created_at', { ascending: false });
+  try {
+    const { data, error } = await supabase
+      .from('prescriptions')
+      .select('*')
+      .order('created_at', { ascending: false });
+      
+    if (error) {
+      console.error("Error fetching prescriptions:", error);
+      return [];
+    }
     
-  if (error) {
-    console.error("Error fetching prescriptions:", error);
+    return data || [];
+  } catch (error) {
+    console.error("Error in getUserPrescriptions:", error);
     return [];
   }
-  
-  return data || [];
 };
