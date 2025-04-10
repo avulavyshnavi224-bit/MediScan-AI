@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/UI/LoadingSpinner";
 import { useToast } from "@/hooks/use-toast";
 import { analyzePrescription, PrescriptionAnalysis } from "@/services/aiService";
+import { supabase } from "@/integrations/supabase/client";
 
 interface PrescriptionUploadProps {
   onAnalysisComplete: (analysis: PrescriptionAnalysis) => void;
@@ -14,7 +15,6 @@ const PrescriptionUpload: React.FC<PrescriptionUploadProps> = ({ onAnalysisCompl
   const { toast } = useToast();
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [isUploading, setIsUploading] = useState<boolean>(false);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -110,7 +110,17 @@ const PrescriptionUpload: React.FC<PrescriptionUploadProps> = ({ onAnalysisCompl
     try {
       setIsAnalyzing(true);
       
-      // Simulate API call delay
+      // Check if user is authenticated for better results
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) {
+        toast({
+          title: "Authentication recommended",
+          description: "For saving results, please login first",
+          variant: "default"
+        });
+      }
+      
+      // Analyze prescription using the enhanced AI service
       const analysis = await analyzePrescription(file);
       
       toast({
@@ -214,7 +224,7 @@ const PrescriptionUpload: React.FC<PrescriptionUploadProps> = ({ onAnalysisCompl
         <div>
           <p className="text-sm text-blue-800">
             Our AI analyzes your prescription to help you understand your medications and 
-            treatment plan. We do not store your prescriptions or personal health information.
+            treatment plan. We securely store your prescriptions for future reference with your account.
           </p>
         </div>
       </div>

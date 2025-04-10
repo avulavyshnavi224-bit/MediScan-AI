@@ -9,7 +9,80 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      prescription_analyses: {
+        Row: {
+          analysis_data: Json
+          created_at: string
+          id: string
+          prescription_id: string | null
+        }
+        Insert: {
+          analysis_data: Json
+          created_at?: string
+          id?: string
+          prescription_id?: string | null
+        }
+        Update: {
+          analysis_data?: Json
+          created_at?: string
+          id?: string
+          prescription_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prescription_analyses_prescription_id_fkey"
+            columns: ["prescription_id"]
+            isOneToOne: false
+            referencedRelation: "prescriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prescriptions: {
+        Row: {
+          condition: string | null
+          created_at: string
+          dosage: string
+          duration: string
+          frequency: string
+          id: string
+          medication_name: string
+          notes: string | null
+          recommendations: string[] | null
+          summary: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          condition?: string | null
+          created_at?: string
+          dosage: string
+          duration: string
+          frequency: string
+          id?: string
+          medication_name: string
+          notes?: string | null
+          recommendations?: string[] | null
+          summary?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          condition?: string | null
+          created_at?: string
+          dosage?: string
+          duration?: string
+          frequency?: string
+          id?: string
+          medication_name?: string
+          notes?: string | null
+          recommendations?: string[] | null
+          summary?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

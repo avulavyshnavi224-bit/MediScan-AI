@@ -1,12 +1,15 @@
 
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { supabase } from "@/integrations/supabase/client";
 
-// This is a placeholder API key - in a real application, this would be stored securely
-// and accessed through environment variables or a backend service
-const API_KEY = "YOUR_GEMINI_API_KEY";
+// Check if running in browser environment
+const isBrowser = typeof window !== 'undefined';
+
+// This is a placeholder - in production, use environment variables
+const API_KEY = "USE_EDGE_FUNCTION_INSTEAD";
 
 // Initialize the Gemini API
-const genAI = new GoogleGenerativeAI(API_KEY);
+const genAI = API_KEY !== "USE_EDGE_FUNCTION_INSTEAD" ? new GoogleGenerativeAI(API_KEY) : null;
 
 export interface GeminiAnalysisResult {
   mentalHealthMarkers: {
@@ -130,6 +133,44 @@ export const analyzeAudio = async (audioFile: File): Promise<GeminiAnalysisResul
     console.error("Error analyzing audio with Gemini:", error);
     throw error;
   }
+};
+
+export const analyzePrescription = async (
+  prescriptionImage: File, 
+  userId?: string
+): Promise<any> => {
+  try {
+    // Convert the image to base64
+    const base64Image = await fileToBase64(prescriptionImage);
+    
+    // Call the Supabase Edge Function
+    const { data, error } = await supabase.functions.invoke('analyze-prescription', {
+      body: { 
+        image: base64Image,
+        userId
+      }
+    });
+    
+    if (error) {
+      console.error("Error calling analyze-prescription function:", error);
+      throw new Error(error.message);
+    }
+    
+    return data.analysis;
+  } catch (error) {
+    console.error("Error analyzing prescription with Gemini:", error);
+    throw error;
+  }
+};
+
+// Helper function to convert File to base64
+const fileToBase64 = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = error => reject(error);
+  });
 };
 
 // Real Gemini API implementation that can be used when API key is properly set
@@ -296,5 +337,51 @@ export const generateMedicationInfo = async (medicationName: string): Promise<{
     sideEffects: ["Consult your healthcare provider about potential side effects"],
     precautions: ["Take as directed by your healthcare provider", "Do not stop taking without consulting your doctor"],
     interactions: ["Consult your healthcare provider about potential drug interactions"]
+  };
+};
+
+// New functions to interact with Supabase
+export const getPrescriptionHistory = async () => {
+  const { data: prescriptions, error } = await supabase
+    .from('prescriptions')
+    .select('*')
+    .order('created_at', { ascending: false });
+    
+  if (error) {
+    console.error("Error fetching prescription history:", error);
+    throw new Error(error.message);
+  }
+  
+  return prescriptions;
+};
+
+export const getPrescriptionDetails = async (prescriptionId: string) => {
+  // Get the prescription basic info
+  const { data: prescription, error: prescriptionError } = await supabase
+    .from('prescriptions')
+    .select('*')
+    .eq('id', prescriptionId)
+    .single();
+    
+  if (prescriptionError) {
+    console.error("Error fetching prescription details:", prescriptionError);
+    throw new Error(prescriptionError.message);
+  }
+  
+  // Get the detailed analysis data
+  const { data: analysis, error: analysisError } = await supabase
+    .from('prescription_analyses')
+    .select('analysis_data')
+    .eq('prescription_id', prescriptionId)
+    .single();
+    
+  if (analysisError && analysisError.code !== 'PGRST116') { // PGRST116 is code for "no rows returned"
+    console.error("Error fetching prescription analysis:", analysisError);
+    throw new Error(analysisError.message);
+  }
+  
+  return {
+    ...prescription,
+    analysis: analysis?.analysis_data
   };
 };

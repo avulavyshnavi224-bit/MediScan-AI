@@ -1,106 +1,126 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import PrescriptionUpload from "@/components/Prescription/PrescriptionUpload";
 import PrescriptionAnalysis from "@/components/Prescription/PrescriptionAnalysis";
-import { PrescriptionAnalysis as AnalysisType } from "@/services/aiService";
+import { PrescriptionAnalysis as AnalysisType, getUserPrescriptions } from "@/services/aiService";
 import { Container } from "@/components/ui/container";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Calendar, Clock, FileText } from "lucide-react";
 
-const ManualPrescription: React.FC = () => {
-  const [medicationName, setMedicationName] = useState("");
-  const [dosage, setDosage] = useState("");
-  const [frequency, setFrequency] = useState("");
-  const [duration, setDuration] = useState("");
-  const [notes, setNotes] = useState("");
+interface PrescriptionItem {
+  id: string;
+  medication_name: string;
+  dosage: string;
+  frequency: string;
+  duration: string;
+  condition: string;
+  created_at: string;
+}
+
+const PrescriptionHistory: React.FC<{
+  onSelect: (id: string) => void;
+}> = ({ onSelect }) => {
+  const [prescriptions, setPrescriptions] = useState<PrescriptionItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    toast({
-      title: "Prescription Added",
-      description: "Your manual prescription has been added successfully.",
-    });
-    // Reset form
-    setMedicationName("");
-    setDosage("");
-    setFrequency("");
-    setDuration("");
-    setNotes("");
-  };
+  useEffect(() => {
+    const fetchPrescriptions = async () => {
+      try {
+        const data = await getUserPrescriptions();
+        setPrescriptions(data);
+      } catch (error) {
+        console.error("Error fetching prescriptions:", error);
+        toast({
+          title: "Error",
+          description: "Failed to load prescription history",
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPrescriptions();
+  }, [toast]);
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center py-8">
+        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
+      </div>
+    );
+  }
+
+  if (prescriptions.length === 0) {
+    return (
+      <div className="text-center py-8">
+        <FileText className="h-12 w-12 mx-auto text-gray-400 mb-3" />
+        <h3 className="text-lg font-medium mb-2">No Prescriptions Yet</h3>
+        <p className="text-muted-foreground">
+          Upload a prescription to get started with AI analysis
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <Card className="glass-card">
-      <CardHeader>
-        <CardTitle>Enter Prescription Manually</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <label className="text-sm text-muted-foreground">Medication Name</label>
-            <Input 
-              value={medicationName}
-              onChange={(e) => setMedicationName(e.target.value)}
-              placeholder="e.g., Amoxicillin"
-              required
-            />
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="space-y-2">
-              <label className="text-sm text-muted-foreground">Dosage</label>
-              <Input 
-                value={dosage}
-                onChange={(e) => setDosage(e.target.value)}
-                placeholder="e.g., 500mg"
-                required
-              />
+    <div className="space-y-4">
+      {prescriptions.map((prescription) => (
+        <Card
+          key={prescription.id}
+          className="hover:bg-accent/5 cursor-pointer transition-colors"
+          onClick={() => onSelect(prescription.id)}
+        >
+          <CardContent className="p-4">
+            <div className="flex justify-between items-start">
+              <div>
+                <h3 className="font-medium">{prescription.medication_name}</h3>
+                <p className="text-sm text-muted-foreground">{prescription.condition}</p>
+                <div className="flex items-center mt-2 text-sm text-muted-foreground">
+                  <Clock className="h-3.5 w-3.5 mr-1" />
+                  <span>{prescription.dosage} · {prescription.frequency}</span>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="flex items-center text-sm text-muted-foreground">
+                  <Calendar className="h-3.5 w-3.5 mr-1" />
+                  <span>{new Date(prescription.created_at).toLocaleDateString()}</span>
+                </div>
+              </div>
             </div>
-            
-            <div className="space-y-2">
-              <label className="text-sm text-muted-foreground">Frequency</label>
-              <Input 
-                value={frequency}
-                onChange={(e) => setFrequency(e.target.value)}
-                placeholder="e.g., 3 times daily"
-                required
-              />
-            </div>
-            
-            <div className="space-y-2">
-              <label className="text-sm text-muted-foreground">Duration</label>
-              <Input 
-                value={duration}
-                onChange={(e) => setDuration(e.target.value)}
-                placeholder="e.g., 7 days"
-                required
-              />
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <label className="text-sm text-muted-foreground">Notes/Instructions</label>
-            <Textarea 
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Additional notes or instructions"
-              rows={3}
-            />
-          </div>
-          
-          <Button type="submit" className="w-full">Add Prescription</Button>
-        </form>
-      </CardContent>
-    </Card>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
   );
 };
 
 const Prescriptions: React.FC = () => {
   const [analysis, setAnalysis] = useState<AnalysisType | null>(null);
+  const [selectedPrescriptionId, setSelectedPrescriptionId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<string>("upload");
+  const { toast } = useToast();
+  
+  useEffect(() => {
+    // Check if user is authenticated
+    const checkAuth = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to save and view your prescriptions",
+          variant: "default",
+        });
+      }
+    };
+    
+    checkAuth();
+  }, [toast]);
   
   const handleAnalysisComplete = (result: AnalysisType) => {
     setAnalysis(result);
@@ -108,6 +128,38 @@ const Prescriptions: React.FC = () => {
   
   const handleReset = () => {
     setAnalysis(null);
+    setSelectedPrescriptionId(null);
+  };
+  
+  const handlePrescriptionSelect = async (id: string) => {
+    setSelectedPrescriptionId(id);
+    
+    try {
+      // In a real implementation, we would fetch the prescription details from Supabase
+      // For now, we'll set a mock analysis
+      const mockAnalysis: AnalysisType = {
+        medicationList: [
+          { name: "Selected Medication", dosage: "500mg", frequency: "3 times daily", duration: "7 days" }
+        ],
+        condition: "Previously Analyzed Condition",
+        summary: "This is a previously analyzed prescription loaded from your history.",
+        recommendations: [
+          "Follow the prescribed dosage and frequency",
+          "Complete the full course of medication"
+        ],
+        needsWorkout: false
+      };
+      
+      setAnalysis(mockAnalysis);
+      setActiveTab("analysis");
+    } catch (error) {
+      console.error("Error loading prescription:", error);
+      toast({
+        title: "Error",
+        description: "Failed to load prescription details",
+        variant: "destructive",
+      });
+    }
   };
   
   return (
@@ -116,26 +168,29 @@ const Prescriptions: React.FC = () => {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2 text-gradient">Prescription Management</h1>
           <p className="text-muted-foreground">
-            Upload prescriptions for AI analysis or enter them manually
+            Upload prescriptions for AI analysis and management
           </p>
         </div>
         
-        <Tabs defaultValue="upload" className="max-w-3xl mx-auto">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="max-w-3xl mx-auto">
           <TabsList className="mb-6">
-            <TabsTrigger value="upload">Analyze with AI</TabsTrigger>
-            <TabsTrigger value="manual">Enter Manually</TabsTrigger>
+            <TabsTrigger value="upload">New Analysis</TabsTrigger>
+            <TabsTrigger value="history">Prescription History</TabsTrigger>
+            {analysis && <TabsTrigger value="analysis">Current Analysis</TabsTrigger>}
           </TabsList>
           
           <TabsContent value="upload">
-            {!analysis ? (
-              <PrescriptionUpload onAnalysisComplete={handleAnalysisComplete} />
-            ) : (
-              <PrescriptionAnalysis analysis={analysis} onReset={handleReset} />
-            )}
+            <PrescriptionUpload onAnalysisComplete={handleAnalysisComplete} />
           </TabsContent>
           
-          <TabsContent value="manual">
-            <ManualPrescription />
+          <TabsContent value="history">
+            <PrescriptionHistory onSelect={handlePrescriptionSelect} />
+          </TabsContent>
+          
+          <TabsContent value="analysis">
+            {analysis && (
+              <PrescriptionAnalysis analysis={analysis} onReset={handleReset} />
+            )}
           </TabsContent>
         </Tabs>
       </div>

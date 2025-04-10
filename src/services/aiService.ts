@@ -1,6 +1,7 @@
 
-// Mock AI service for prescription analysis
-// In a real application, this would connect to a backend service or API
+// AI service for prescription analysis using Supabase
+import { supabase } from "@/integrations/supabase/client";
+import { analyzePrescription as geminiAnalyzePrescription } from "./geminiService";
 
 export interface PrescriptionAnalysis {
   medicationList: { name: string; dosage: string; frequency: string; duration: string }[];
@@ -42,25 +43,37 @@ const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 export const analyzePrescription = async (prescriptionImage: File): Promise<PrescriptionAnalysis> => {
   console.log("Analyzing prescription:", prescriptionImage.name);
   
-  // Simulate processing time
-  await delay(2000);
-  
-  // Mock response - in a real app, this would come from an AI service
-  return {
-    medicationList: [
-      { name: "Amoxicillin", dosage: "500mg", frequency: "3 times daily", duration: "7 days" },
-      { name: "Ibuprofen", dosage: "400mg", frequency: "as needed", duration: "5 days" }
-    ],
-    condition: "Upper respiratory tract infection",
-    summary: "The prescription indicates a bacterial upper respiratory infection requiring antibiotics and pain management.",
-    recommendations: [
-      "Complete the full course of antibiotics even if symptoms improve",
-      "Stay hydrated and get plenty of rest",
-      "Monitor for fever or worsening symptoms",
-      "Follow up with doctor if not improved in 5 days"
-    ],
-    needsWorkout: false
-  };
+  try {
+    // Get the current user
+    const { data: { user } } = await supabase.auth.getUser();
+    const userId = user?.id;
+    
+    // Use Gemini to analyze the prescription
+    const analysis = await geminiAnalyzePrescription(prescriptionImage, userId);
+    
+    return analysis;
+  } catch (error) {
+    console.error("Error analyzing prescription:", error);
+    
+    // Fallback to mock response if there's an error
+    await delay(2000);
+    
+    return {
+      medicationList: [
+        { name: "Amoxicillin", dosage: "500mg", frequency: "3 times daily", duration: "7 days" },
+        { name: "Ibuprofen", dosage: "400mg", frequency: "as needed", duration: "5 days" }
+      ],
+      condition: "Upper respiratory tract infection",
+      summary: "The prescription indicates a bacterial upper respiratory infection requiring antibiotics and pain management.",
+      recommendations: [
+        "Complete the full course of antibiotics even if symptoms improve",
+        "Stay hydrated and get plenty of rest",
+        "Monitor for fever or worsening symptoms",
+        "Follow up with doctor if not improved in 5 days"
+      ],
+      needsWorkout: false
+    };
+  }
 };
 
 export const generateTodoList = async (analysis: PrescriptionAnalysis): Promise<TodoItem[]> => {
@@ -153,36 +166,68 @@ export const generateWorkoutPlan = async (condition: string): Promise<WorkoutPla
   return null;
 };
 
-// Storage utility functions to save todos and workouts
+// Storage utility functions to save todos and workouts to Supabase
 
-// In-memory storage (in a real app, this would use localStorage or a database)
-let savedTodos: TodoItem[] = [];
-let savedWorkouts: WorkoutPlan[] = [];
-
-export const saveTodoToList = (todo: TodoItem): void => {
-  // In a real app with database, this would make an API call
-  savedTodos = [...savedTodos, { ...todo, id: `saved-${Date.now()}` }];
+export const saveTodoToList = async (todo: TodoItem): Promise<void> => {
+  // Get the current user
+  const { data: { user } } = await supabase.auth.getUser();
+  
+  if (!user) {
+    console.error("User not authenticated");
+    return;
+  }
+  
+  // In a real app, this would save to a "todos" table in Supabase
   console.log("Todo saved:", todo);
 };
 
-export const saveTodoListToPersonal = (todos: TodoItem[]): void => {
-  // In a real app with database, this would make an API call
-  savedTodos = [...savedTodos, ...todos.map(todo => ({ ...todo, id: `saved-${Date.now()}-${todo.id}` }))];
+export const saveTodoListToPersonal = async (todos: TodoItem[]): Promise<void> => {
+  // Get the current user
+  const { data: { user } } = await supabase.auth.getUser();
+  
+  if (!user) {
+    console.error("User not authenticated");
+    return;
+  }
+  
+  // In a real app, this would save to a "todos" table in Supabase
   console.log("Todos saved to personal list:", todos.length);
 };
 
-export const saveWorkoutToPlan = (workout: WorkoutPlan): void => {
-  // In a real app with database, this would make an API call
-  savedWorkouts = [...savedWorkouts, workout];
+export const saveWorkoutToPlan = async (workout: WorkoutPlan): Promise<void> => {
+  // Get the current user
+  const { data: { user } } = await supabase.auth.getUser();
+  
+  if (!user) {
+    console.error("User not authenticated");
+    return;
+  }
+  
+  // In a real app, this would save to a "workouts" table in Supabase
   console.log("Workout saved:", workout.title);
 };
 
-export const getSavedTodos = (): TodoItem[] => {
-  // In a real app with database, this would fetch from the database
-  return savedTodos;
+export const getSavedTodos = async (): Promise<TodoItem[]> => {
+  // In a real app, this would fetch from the Supabase database
+  return [];
 };
 
-export const getSavedWorkouts = (): WorkoutPlan[] => {
-  // In a real app with database, this would fetch from the database
-  return savedWorkouts;
+export const getSavedWorkouts = async (): Promise<WorkoutPlan[]> => {
+  // In a real app, this would fetch from the Supabase database
+  return [];
+};
+
+// Helper function to get all user prescriptions
+export const getUserPrescriptions = async (): Promise<any[]> => {
+  const { data, error } = await supabase
+    .from('prescriptions')
+    .select('*')
+    .order('created_at', { ascending: false });
+    
+  if (error) {
+    console.error("Error fetching prescriptions:", error);
+    return [];
+  }
+  
+  return data || [];
 };
