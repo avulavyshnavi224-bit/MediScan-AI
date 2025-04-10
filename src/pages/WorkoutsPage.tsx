@@ -1,9 +1,9 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Container } from "@/components/ui/container";
 import WorkoutPlan from "@/components/Workout/WorkoutPlan";
 import { useToast } from "@/hooks/use-toast";
-import { WorkoutPlan as WorkoutPlanType } from "@/services/aiService";
+import { WorkoutPlan as WorkoutPlanType, getSavedWorkouts } from "@/services/aiService";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -68,6 +68,19 @@ const WorkoutsPage: React.FC = () => {
 
   // Custom workout plan
   const [customWorkouts, setCustomWorkouts] = useState<WorkoutPlanType[]>([]);
+
+  useEffect(() => {
+    // Check for saved workouts from prescription analysis
+    const savedWorkouts = getSavedWorkouts();
+    if (savedWorkouts.length > 0) {
+      setCustomWorkouts(prev => [...savedWorkouts, ...prev]);
+      setActiveTab("custom");
+      toast({
+        title: "Saved Workouts Loaded",
+        description: `${savedWorkouts.length} workout plan(s) loaded from prescription analysis.`,
+      });
+    }
+  }, []);
 
   const handleSaveWorkout = (workout: WorkoutPlanType) => {
     toast({
@@ -139,7 +152,7 @@ const WorkoutsPage: React.FC = () => {
       <div className="p-6">
         <h1 className="text-3xl font-bold mb-6 text-gradient">Workout Plans</h1>
         
-        <Tabs defaultValue="ai" value={activeTab} onValueChange={setActiveTab}>
+        <Tabs defaultValue={activeTab} value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-2 mb-6">
             <TabsTrigger value="ai" className="flex items-center">
               <Brain className="mr-2 h-4 w-4" />

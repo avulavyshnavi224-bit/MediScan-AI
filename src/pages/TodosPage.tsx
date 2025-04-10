@@ -1,8 +1,9 @@
+
 import React, { useState, useEffect } from "react";
 import { Container } from "@/components/ui/container";
 import TodoList from "@/components/TodoList/TodoList";
 import { useToast } from "@/hooks/use-toast";
-import { TodoItem, generateTodoList } from "@/services/aiService";
+import { TodoItem, generateTodoList, getSavedTodos } from "@/services/aiService";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Brain, ListChecks, Plus } from "lucide-react";
@@ -12,7 +13,9 @@ const TodosPage: React.FC = () => {
   const { toast } = useToast();
   const [aiTodos, setAiTodos] = useState<TodoItem[]>([]);
   const [customTodos, setCustomTodos] = useState<TodoItem[]>([]);
+  const [savedTodos, setSavedTodos] = useState<TodoItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState("custom");
   
   const sampleTodos: TodoItem[] = [
     {
@@ -58,6 +61,16 @@ const TodosPage: React.FC = () => {
         isCustom: true
       }
     ]);
+    
+    // Check for saved todos from prescription analysis
+    const savedItems = getSavedTodos();
+    if (savedItems.length > 0) {
+      setCustomTodos(prev => [...savedItems, ...prev]);
+      toast({
+        title: "Saved Todos Loaded",
+        description: `${savedItems.length} todos loaded from prescription analysis.`,
+      });
+    }
   }, []);
 
   const handleAddTodo = (title: string, category: string) => {
@@ -78,7 +91,7 @@ const TodosPage: React.FC = () => {
   };
 
   const handleToggleTodo = (id: string, isCustom: boolean = false) => {
-    if (isCustom) {
+    if (isCustom || activeTab === "custom") {
       setCustomTodos(prev => 
         prev.map(todo => 
           todo.id === id ? { ...todo, completed: !todo.completed } : todo
@@ -99,7 +112,7 @@ const TodosPage: React.FC = () => {
   };
 
   const handleDeleteTodo = (id: string, isCustom: boolean = false) => {
-    if (isCustom) {
+    if (isCustom || activeTab === "custom") {
       setCustomTodos(prev => prev.filter(todo => todo.id !== id));
     } else {
       setAiTodos(prev => prev.filter(todo => todo.id !== id));
@@ -174,7 +187,10 @@ const TodosPage: React.FC = () => {
                 <CardDescription className="text-gray-400">Add a new task quickly</CardDescription>
               </CardHeader>
               <CardContent>
-                <Button className="w-full bg-gradient-to-r from-blue-600 to-primary hover:opacity-90" onClick={() => document.getElementById('todo-input')?.focus()}>
+                <Button className="w-full bg-gradient-to-r from-blue-600 to-primary hover:opacity-90" onClick={() => {
+                  setActiveTab("custom");
+                  setTimeout(() => document.getElementById('todo-input')?.focus(), 100);
+                }}>
                   <Plus className="mr-2 h-4 w-4" />
                   New Task
                 </Button>
@@ -198,7 +214,7 @@ const TodosPage: React.FC = () => {
           <div className="md:col-span-3">
             <Card className="glass-card border-white/10 backdrop-blur-sm">
               <CardHeader className="pb-2">
-                <Tabs defaultValue="custom" className="w-full">
+                <Tabs value={activeTab} onValueChange={setActiveTab}>
                   <TabsList className="grid grid-cols-2 w-full">
                     <TabsTrigger value="custom" className="flex items-center gap-2">
                       <ListChecks size={16} />

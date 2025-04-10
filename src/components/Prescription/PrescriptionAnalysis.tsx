@@ -1,13 +1,23 @@
 
 import React, { useState, useEffect } from "react";
-import { FileText, Pill, ArrowRight, CheckCircle2, AlertTriangle, Shield, Info } from "lucide-react";
+import { FileText, Pill, ArrowRight, CheckCircle2, AlertTriangle, Shield, Info, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PrescriptionAnalysis as AnalysisType, TodoItem, WorkoutPlan as WorkoutPlanType, generateTodoList, generateWorkoutPlan } from "@/services/aiService";
+import { 
+  PrescriptionAnalysis as AnalysisType, 
+  TodoItem, 
+  WorkoutPlan as WorkoutPlanType, 
+  generateTodoList, 
+  generateWorkoutPlan,
+  saveTodoListToPersonal,
+  saveWorkoutToPlan
+} from "@/services/aiService";
+import { generateMedicationInfo } from "@/services/geminiService";
 import TodoList from "../TodoList/TodoList";
 import WorkoutPlanComponent from "../Workout/WorkoutPlan";
 import LoadingSpinner from "@/components/UI/LoadingSpinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
 
 interface PrescriptionAnalysisProps {
   analysis: AnalysisType;
@@ -23,61 +33,21 @@ interface MedicationDetail {
 }
 
 const PrescriptionAnalysis: React.FC<PrescriptionAnalysisProps> = ({ analysis, onReset }) => {
+  const { toast } = useToast();
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [todoItems, setTodoItems] = useState<TodoItem[] | null>(null);
   const [workoutPlan, setWorkoutPlan] = useState<WorkoutPlanType | null>(null);
   const [isLoadingTodos, setIsLoadingTodos] = useState<boolean>(false);
   const [isLoadingWorkout, setIsLoadingWorkout] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState("overview");
+  const [medicationDetails, setMedicationDetails] = useState<Record<string, MedicationDetail>>({});
+  const [isLoadingMedInfo, setIsLoadingMedInfo] = useState<boolean>(false);
   
-  // Mock medication details
-  const medicationDetails: Record<string, MedicationDetail> = {
-    "Amoxicillin": {
-      name: "Amoxicillin",
-      description: "Amoxicillin is a penicillin antibiotic that fights bacteria. It is used to treat many different types of infection caused by bacteria, such as tonsillitis, bronchitis, pneumonia, and infections of the ear, nose, throat, skin, or urinary tract.",
-      sideEffects: [
-        "Diarrhea",
-        "Stomach upset",
-        "Nausea or vomiting",
-        "Headache",
-        "Rash or skin reactions"
-      ],
-      precautions: [
-        "Tell your doctor if you are allergic to penicillin",
-        "Complete the full course as directed",
-        "Take with or without food, but consistently",
-        "Stay hydrated while taking this medication"
-      ],
-      interactions: [
-        "May reduce effectiveness of birth control pills",
-        "Interaction with certain blood thinners",
-        "Can be affected by some antacids"
-      ]
-    },
-    "Ibuprofen": {
-      name: "Ibuprofen",
-      description: "Ibuprofen is a nonsteroidal anti-inflammatory drug (NSAID). It works by reducing hormones that cause inflammation and pain in the body. It's commonly used to reduce fever and treat pain or inflammation caused by many conditions.",
-      sideEffects: [
-        "Stomach pain or upset",
-        "Heartburn",
-        "Nausea",
-        "Drowsiness",
-        "Dizziness",
-        "Headache"
-      ],
-      precautions: [
-        "Take with food to reduce stomach upset",
-        "Do not take for extended periods without medical supervision",
-        "Avoid alcohol while taking this medication",
-        "Use caution if you have heart disease, high blood pressure, or kidney problems"
-      ],
-      interactions: [
-        "Can increase risk of bleeding with blood thinners",
-        "May interact with certain blood pressure medications",
-        "Can reduce effectiveness of some diuretics"
-      ]
+  useEffect(() => {
+    if (analysis.medicationList.length > 0) {
+      loadMedicationDetails();
     }
-  };
+  }, [analysis]);
   
   useEffect(() => {
     if (currentStep === 2 && !todoItems) {
@@ -88,6 +58,29 @@ const PrescriptionAnalysis: React.FC<PrescriptionAnalysisProps> = ({ analysis, o
       loadWorkoutPlan();
     }
   }, [currentStep]);
+  
+  const loadMedicationDetails = async () => {
+    setIsLoadingMedInfo(true);
+    try {
+      const details: Record<string, MedicationDetail> = {};
+      
+      // Load details for each medication in parallel
+      const promises = analysis.medicationList.map(async (med) => {
+        const info = await generateMedicationInfo(med.name);
+        details[med.name] = {
+          name: med.name,
+          ...info
+        };
+      });
+      
+      await Promise.all(promises);
+      setMedicationDetails(details);
+    } catch (error) {
+      console.error("Error loading medication details:", error);
+    } finally {
+      setIsLoadingMedInfo(false);
+    }
+  };
   
   const loadTodoList = async () => {
     setIsLoadingTodos(true);
@@ -110,6 +103,26 @@ const PrescriptionAnalysis: React.FC<PrescriptionAnalysisProps> = ({ analysis, o
       console.error("Error generating workout plan:", error);
     } finally {
       setIsLoadingWorkout(false);
+    }
+  };
+  
+  const handleSaveTodoList = () => {
+    if (todoItems) {
+      saveTodoListToPersonal(todoItems);
+      toast({
+        title: "Todo List Saved",
+        description: "The todo list has been added to your Personal Tasks.",
+      });
+    }
+  };
+  
+  const handleSaveWorkout = () => {
+    if (workoutPlan) {
+      saveWorkoutToPlan(workoutPlan);
+      toast({
+        title: "Workout Plan Saved",
+        description: "The workout plan has been added to your Custom Plans.",
+      });
     }
   };
   
@@ -197,120 +210,138 @@ const PrescriptionAnalysis: React.FC<PrescriptionAnalysisProps> = ({ analysis, o
             </TabsContent>
             
             <TabsContent value="details">
-              <div className="space-y-6">
-                {analysis.medicationList.map((med, index) => {
-                  const details = medicationDetails[med.name] || {
-                    name: med.name,
-                    description: "Detailed information not available.",
-                    sideEffects: ["Information not available"],
-                    precautions: ["Consult your healthcare provider"],
-                    interactions: []
-                  };
-                  
-                  return (
-                    <Card key={index} className="bg-black/20 border border-white/10">
-                      <CardHeader className="pb-2">
-                        <CardTitle className="text-white flex items-center gap-2">
-                          <Pill className="h-5 w-5 text-blue-500" />
-                          {med.name} ({med.dosage})
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <div>
-                          <h4 className="text-sm font-medium text-gray-400 mb-1">Description</h4>
-                          <p className="text-gray-300">{details.description}</p>
-                        </div>
-                        
-                        <div>
-                          <h4 className="text-sm font-medium text-gray-400 mb-1">
-                            <span className="flex items-center gap-1">
-                              <AlertTriangle className="h-4 w-4 text-amber-500" />
-                              Side Effects
-                            </span>
-                          </h4>
-                          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                            {details.sideEffects.map((effect, i) => (
-                              <li key={i} className="text-gray-300 text-sm flex items-start">
-                                <span className="mr-2">•</span>
-                                {effect}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                        
-                        <div>
-                          <h4 className="text-sm font-medium text-gray-400 mb-1">
-                            <span className="flex items-center gap-1">
-                              <Info className="h-4 w-4 text-blue-500" />
-                              Dosage Information
-                            </span>
-                          </h4>
-                          <p className="text-gray-300">
-                            {med.dosage} to be taken {med.frequency} for {med.duration}.
-                          </p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-            </TabsContent>
-            
-            <TabsContent value="interactions">
-              <div className="space-y-6">
-                {analysis.medicationList.map((med, index) => {
-                  const details = medicationDetails[med.name] || {
-                    name: med.name,
-                    description: "Detailed information not available.",
-                    sideEffects: [],
-                    precautions: ["Consult your healthcare provider"],
-                    interactions: []
-                  };
-                  
-                  return (
-                    <Card key={index} className="bg-black/20 border border-white/10">
-                      <CardHeader className="pb-2">
-                        <CardTitle className="text-white flex items-center gap-2">
-                          <Shield className="h-5 w-5 text-healthcare-500" />
-                          {med.name} Precautions
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <div>
-                          <h4 className="text-sm font-medium text-gray-400 mb-1">Precautions</h4>
-                          <ul className="space-y-2">
-                            {details.precautions.map((precaution, i) => (
-                              <li key={i} className="text-gray-300 flex items-start">
-                                <Shield className="h-4 w-4 text-healthcare-500 mr-2 mt-0.5 flex-shrink-0" />
-                                {precaution}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                        
-                        {details.interactions.length > 0 && (
+              {isLoadingMedInfo ? (
+                <div className="py-8 flex justify-center">
+                  <div className="text-center">
+                    <LoadingSpinner size="md" color="text-healthcare-500" />
+                    <p className="mt-4 text-gray-300">Loading medication details...</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {analysis.medicationList.map((med, index) => {
+                    const details = medicationDetails[med.name] || {
+                      name: med.name,
+                      description: "Detailed information is being fetched.",
+                      sideEffects: ["Information not available yet"],
+                      precautions: ["Consult your healthcare provider"],
+                      interactions: []
+                    };
+                    
+                    return (
+                      <Card key={index} className="bg-black/20 border border-white/10">
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-white flex items-center gap-2">
+                            <Pill className="h-5 w-5 text-blue-500" />
+                            {med.name} ({med.dosage})
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          <div>
+                            <h4 className="text-sm font-medium text-gray-400 mb-1">Description</h4>
+                            <p className="text-gray-300">{details.description}</p>
+                          </div>
+                          
                           <div>
                             <h4 className="text-sm font-medium text-gray-400 mb-1">
                               <span className="flex items-center gap-1">
-                                <AlertTriangle className="h-4 w-4 text-red-500" />
-                                Drug Interactions
+                                <AlertTriangle className="h-4 w-4 text-amber-500" />
+                                Side Effects
                               </span>
                             </h4>
-                            <ul className="space-y-2">
-                              {details.interactions.map((interaction, i) => (
-                                <li key={i} className="text-gray-300 flex items-start">
-                                  <AlertTriangle className="h-4 w-4 text-red-500 mr-2 mt-0.5 flex-shrink-0" />
-                                  {interaction}
+                            <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                              {details.sideEffects.map((effect, i) => (
+                                <li key={i} className="text-gray-300 text-sm flex items-start">
+                                  <span className="mr-2">•</span>
+                                  {effect}
                                 </li>
                               ))}
                             </ul>
                           </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
+                          
+                          <div>
+                            <h4 className="text-sm font-medium text-gray-400 mb-1">
+                              <span className="flex items-center gap-1">
+                                <Info className="h-4 w-4 text-blue-500" />
+                                Dosage Information
+                              </span>
+                            </h4>
+                            <p className="text-gray-300">
+                              {med.dosage} to be taken {med.frequency} for {med.duration}.
+                            </p>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              )}
+            </TabsContent>
+            
+            <TabsContent value="interactions">
+              {isLoadingMedInfo ? (
+                <div className="py-8 flex justify-center">
+                  <div className="text-center">
+                    <LoadingSpinner size="md" color="text-healthcare-500" />
+                    <p className="mt-4 text-gray-300">Loading medication precautions...</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {analysis.medicationList.map((med, index) => {
+                    const details = medicationDetails[med.name] || {
+                      name: med.name,
+                      description: "Detailed information is being fetched.",
+                      sideEffects: [],
+                      precautions: ["Consult your healthcare provider"],
+                      interactions: []
+                    };
+                    
+                    return (
+                      <Card key={index} className="bg-black/20 border border-white/10">
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-white flex items-center gap-2">
+                            <Shield className="h-5 w-5 text-healthcare-500" />
+                            {med.name} Precautions
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          <div>
+                            <h4 className="text-sm font-medium text-gray-400 mb-1">Precautions</h4>
+                            <ul className="space-y-2">
+                              {details.precautions.map((precaution, i) => (
+                                <li key={i} className="text-gray-300 flex items-start">
+                                  <Shield className="h-4 w-4 text-healthcare-500 mr-2 mt-0.5 flex-shrink-0" />
+                                  {precaution}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                          
+                          {details.interactions.length > 0 && (
+                            <div>
+                              <h4 className="text-sm font-medium text-gray-400 mb-1">
+                                <span className="flex items-center gap-1">
+                                  <AlertTriangle className="h-4 w-4 text-red-500" />
+                                  Drug Interactions
+                                </span>
+                              </h4>
+                              <ul className="space-y-2">
+                                {details.interactions.map((interaction, i) => (
+                                  <li key={i} className="text-gray-300 flex items-start">
+                                    <AlertTriangle className="h-4 w-4 text-red-500 mr-2 mt-0.5 flex-shrink-0" />
+                                    {interaction}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              )}
             </TabsContent>
           </Tabs>
           
@@ -327,7 +358,19 @@ const PrescriptionAnalysis: React.FC<PrescriptionAnalysisProps> = ({ analysis, o
       
       {currentStep === 2 && (
         <div>
-          <h3 className="font-medium mb-4 text-white">Your Health To-Do List</h3>
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="font-medium text-white">Your Health To-Do List</h3>
+            
+            {todoItems && todoItems.length > 0 && (
+              <Button 
+                className="flex items-center text-sm gap-1 bg-gradient-to-r from-green-600 to-green-700 hover:opacity-90"
+                onClick={handleSaveTodoList}
+              >
+                <Save className="h-4 w-4" />
+                Save to Personal Tasks
+              </Button>
+            )}
+          </div>
           
           {isLoadingTodos ? (
             <div className="py-8 flex justify-center">
@@ -338,7 +381,14 @@ const PrescriptionAnalysis: React.FC<PrescriptionAnalysisProps> = ({ analysis, o
             </div>
           ) : (
             <>
-              {todoItems && <TodoList items={todoItems} onToggleTodo={() => {}} onDeleteTodo={() => {}} />}
+              {todoItems && (
+                <TodoList 
+                  items={todoItems} 
+                  onToggleTodo={() => {}} 
+                  onDeleteTodo={() => {}} 
+                  onSaveAll={handleSaveTodoList}
+                />
+              )}
               
               <div className="mt-8 flex space-x-4">
                 <Button 
@@ -361,7 +411,19 @@ const PrescriptionAnalysis: React.FC<PrescriptionAnalysisProps> = ({ analysis, o
       
       {currentStep === 3 && (
         <div>
-          <h3 className="font-medium mb-4 text-white">Recommended Workout Plan</h3>
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="font-medium text-white">Recommended Workout Plan</h3>
+            
+            {workoutPlan && (
+              <Button 
+                className="flex items-center text-sm gap-1 bg-gradient-to-r from-green-600 to-green-700 hover:opacity-90"
+                onClick={handleSaveWorkout}
+              >
+                <Save className="h-4 w-4" />
+                Save to My Workouts
+              </Button>
+            )}
+          </div>
           
           {isLoadingWorkout ? (
             <div className="py-8 flex justify-center">
@@ -373,7 +435,11 @@ const PrescriptionAnalysis: React.FC<PrescriptionAnalysisProps> = ({ analysis, o
           ) : (
             <>
               {workoutPlan ? (
-                <WorkoutPlanComponent plan={workoutPlan} />
+                <WorkoutPlanComponent 
+                  plan={workoutPlan} 
+                  onSave={handleSaveWorkout}
+                  onShare={() => {}}
+                />
               ) : (
                 <div className="py-8 text-center bg-black/20 rounded-lg border border-white/10">
                   <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />

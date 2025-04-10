@@ -31,8 +31,11 @@ export interface GeminiAnalysisResult {
 export const analyzeText = async (text: string): Promise<GeminiAnalysisResult> => {
   try {
     // For demonstration purposes, we'll return a mock response
-    // In a real application, this would call the actual Gemini API
+    // In a real application with proper API key, we would use the realGeminiAnalysis function
     console.log("Analyzing text with Gemini API (mock):", text.substring(0, 100) + "...");
+    
+    // Uncomment this when API key is properly set
+    // return await realGeminiAnalysis(text);
     
     // Simulate API delay
     await new Promise(resolve => setTimeout(resolve, 2000));
@@ -129,35 +132,169 @@ export const analyzeAudio = async (audioFile: File): Promise<GeminiAnalysisResul
   }
 };
 
-// Function to implement in the future with real Gemini API integration
-const realGeminiAnalysis = async (text: string) => {
-  // Get the model
-  const model = genAI.getGenerativeModel({ model: "gemini-pro" });
-  
-  // Craft the prompt with specific instructions for mental health analysis
-  const prompt = `
-    Analyze the following patient interaction for signs of mental health conditions like depression, anxiety, or PTSD. 
-    Focus on tone, speech patterns, word choices, and emotional indicators.
+// Real Gemini API implementation that can be used when API key is properly set
+const realGeminiAnalysis = async (text: string): Promise<GeminiAnalysisResult> => {
+  try {
+    // Get the model
+    const model = genAI.getGenerativeModel({ model: "gemini-pro" });
     
-    Patient interaction: 
-    "${text}"
+    // Craft the prompt with specific instructions for mental health analysis
+    const prompt = `
+      Analyze the following patient interaction for signs of mental health conditions like depression, anxiety, or PTSD. 
+      Focus on tone, speech patterns, word choices, and emotional indicators.
+      
+      Patient interaction: 
+      "${text}"
+      
+      Provide a structured analysis with:
+      1. Depression indicators and severity (0-1 scale)
+      2. Anxiety indicators and severity (0-1 scale)
+      3. PTSD indicators and severity (0-1 scale)
+      4. Overall risk assessment (low/moderate/high)
+      5. Recommended actions for healthcare providers
+      6. Brief summary of findings
+      
+      Return the response as properly formatted JSON with this structure:
+      {
+        "mentalHealthMarkers": {
+          "depression": {
+            "score": number,
+            "indicators": string[]
+          },
+          "anxiety": {
+            "score": number,
+            "indicators": string[]
+          },
+          "ptsd": {
+            "score": number,
+            "indicators": string[]
+          }
+        },
+        "overallRisk": "low" | "moderate" | "high",
+        "recommendedActions": string[],
+        "summary": string
+      }
+    `;
     
-    Provide a structured analysis with:
-    1. Depression indicators and severity (0-1 scale)
-    2. Anxiety indicators and severity (0-1 scale)
-    3. PTSD indicators and severity (0-1 scale)
-    4. Overall risk assessment (low/moderate/high)
-    5. Recommended actions for healthcare providers
-    6. Brief summary of findings
+    // Generate the response
+    const result = await model.generateContent(prompt);
+    const response = await result.response;
+    const textResponse = response.text();
     
-    Return the response as properly formatted JSON without any additional text.
-  `;
+    try {
+      // Parse the JSON response
+      return JSON.parse(textResponse);
+    } catch (err) {
+      console.error("Error parsing Gemini API response:", err);
+      throw new Error("Invalid response format from Gemini API");
+    }
+  } catch (error) {
+    console.error("Error using Gemini API:", error);
+    throw error;
+  }
+};
+
+export const generateMedicationInfo = async (medicationName: string): Promise<{
+  description: string;
+  sideEffects: string[];
+  precautions: string[];
+  interactions: string[];
+}> => {
+  // This would call Gemini API in a real application
+  // For now, we'll return mock data for the most common medications
+  await new Promise(resolve => setTimeout(resolve, 1000));
   
-  // Generate the response
-  const result = await model.generateContent(prompt);
-  const response = await result.response;
-  const textResponse = response.text();
+  const medicationInfoDatabase: Record<string, {
+    description: string;
+    sideEffects: string[];
+    precautions: string[];
+    interactions: string[];
+  }> = {
+    "Amoxicillin": {
+      description: "Amoxicillin is a penicillin antibiotic that fights bacteria. It is used to treat many different types of infection caused by bacteria, such as tonsillitis, bronchitis, pneumonia, and infections of the ear, nose, throat, skin, or urinary tract.",
+      sideEffects: [
+        "Diarrhea or loose stools",
+        "Stomach pain or discomfort",
+        "Nausea or vomiting",
+        "Headache",
+        "Rash, itching, or hives",
+        "Oral thrush (white patches in mouth)"
+      ],
+      precautions: [
+        "Tell your doctor if you have a history of allergic reactions to penicillin antibiotics",
+        "Complete the full course even if you feel better",
+        "Take with or without food but at evenly spaced intervals",
+        "May reduce the effectiveness of birth control pills"
+      ],
+      interactions: [
+        "Probenecid (increases amoxicillin levels)",
+        "Allopurinol (increased risk of rash)",
+        "Blood thinners like warfarin",
+        "Methotrexate (increased toxicity)",
+        "Certain antibiotics may decrease effectiveness"
+      ]
+    },
+    "Ibuprofen": {
+      description: "Ibuprofen is a nonsteroidal anti-inflammatory drug (NSAID) that reduces hormones causing inflammation and pain in the body. It's commonly used to reduce fever and treat pain or inflammation from headaches, toothaches, back pain, arthritis, or minor injury.",
+      sideEffects: [
+        "Stomach pain, heartburn, or indigestion",
+        "Nausea or vomiting",
+        "Diarrhea or constipation",
+        "Dizziness or headache",
+        "Drowsiness or fatigue",
+        "Ringing in ears (tinnitus)",
+        "Mild rash or itching"
+      ],
+      precautions: [
+        "Take with food or milk to prevent stomach upset",
+        "Use the lowest effective dose for the shortest duration",
+        "Avoid alcohol while taking this medication",
+        "Not recommended for use during pregnancy, especially in the third trimester",
+        "May increase risk of heart attack or stroke with long-term use"
+      ],
+      interactions: [
+        "Aspirin or other NSAIDs (increased bleeding risk)",
+        "Blood pressure medications (may decrease effectiveness)",
+        "Blood thinners like warfarin (increased bleeding risk)",
+        "Lithium (increased lithium levels)",
+        "Diuretics (reduced effectiveness)",
+        "SSRIs (increased bleeding risk)"
+      ]
+    },
+    "Lisinopril": {
+      description: "Lisinopril is an ACE inhibitor that helps relax blood vessels, lowering blood pressure and decreasing workload on the heart. It's used to treat high blood pressure, heart failure, and to improve survival after a heart attack.",
+      sideEffects: [
+        "Dry, persistent cough",
+        "Dizziness or lightheadedness",
+        "Headache",
+        "Fatigue",
+        "Nausea or vomiting",
+        "Diarrhea",
+        "Skin rash",
+        "Increased potassium levels"
+      ],
+      precautions: [
+        "Monitor blood pressure regularly",
+        "Report swelling of face, lips, tongue, or difficulty breathing immediately (may indicate angioedema)",
+        "Avoid pregnancy (can cause serious birth defects)",
+        "May cause sudden drops in blood pressure when standing up",
+        "Maintain adequate hydration but avoid potassium supplements unless prescribed"
+      ],
+      interactions: [
+        "Potassium supplements or potassium-sparing diuretics",
+        "NSAIDs (may reduce effectiveness)",
+        "Lithium (increased lithium levels)",
+        "Diabetes medications (may cause low blood sugar)",
+        "Salt substitutes containing potassium"
+      ]
+    }
+  };
   
-  // Parse the JSON response (in a real implementation, would need error handling)
-  return JSON.parse(textResponse);
+  // Return info for the requested medication or generic info if not found
+  return medicationInfoDatabase[medicationName] || {
+    description: `${medicationName} is a medication prescribed by your doctor. Always follow your doctor's instructions when taking this medication.`,
+    sideEffects: ["Consult your healthcare provider about potential side effects"],
+    precautions: ["Take as directed by your healthcare provider", "Do not stop taking without consulting your doctor"],
+    interactions: ["Consult your healthcare provider about potential drug interactions"]
+  };
 };

@@ -152,3 +152,37 @@ export const generateWorkoutPlan = async (condition: string): Promise<WorkoutPla
   // Return null if no specific workout plan is available for the condition
   return null;
 };
+
+// Storage utility functions to save todos and workouts
+
+// In-memory storage (in a real app, this would use localStorage or a database)
+let savedTodos: TodoItem[] = [];
+let savedWorkouts: WorkoutPlan[] = [];
+
+export const saveTodoToList = (todo: TodoItem): void => {
+  // In a real app with database, this would make an API call
+  savedTodos = [...savedTodos, { ...todo, id: `saved-${Date.now()}` }];
+  console.log("Todo saved:", todo);
+};
+
+export const saveTodoListToPersonal = (todos: TodoItem[]): void => {
+  // In a real app with database, this would make an API call
+  savedTodos = [...savedTodos, ...todos.map(todo => ({ ...todo, id: `saved-${Date.now()}-${todo.id}` }))];
+  console.log("Todos saved to personal list:", todos.length);
+};
+
+export const saveWorkoutToPlan = (workout: WorkoutPlan): void => {
+  // In a real app with database, this would make an API call
+  savedWorkouts = [...savedWorkouts, workout];
+  console.log("Workout saved:", workout.title);
+};
+
+export const getSavedTodos = (): TodoItem[] => {
+  // In a real app with database, this would fetch from the database
+  return savedTodos;
+};
+
+export const getSavedWorkouts = (): WorkoutPlan[] => {
+  // In a real app with database, this would fetch from the database
+  return savedWorkouts;
+};

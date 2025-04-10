@@ -31,10 +31,34 @@ const TodoFilters: React.FC<TodoFiltersProps> = ({
       </div>
       
       <TabsList className="grid grid-cols-4 w-full">
-        <TabsTrigger value="all">All</TabsTrigger>
-        <TabsTrigger value="medication">Medication</TabsTrigger>
-        <TabsTrigger value="appointment">Appointments</TabsTrigger>
-        <TabsTrigger value="lifestyle">Lifestyle</TabsTrigger>
+        <TabsTrigger 
+          value="all" 
+          onClick={() => setActiveFilter("all")}
+          className={activeFilter === "all" ? "data-[state=active]:bg-primary" : ""}
+        >
+          All
+        </TabsTrigger>
+        <TabsTrigger 
+          value="medication" 
+          onClick={() => setActiveFilter("medication")}
+          className={activeFilter === "medication" ? "data-[state=active]:bg-primary" : ""}
+        >
+          Medication
+        </TabsTrigger>
+        <TabsTrigger 
+          value="appointment" 
+          onClick={() => setActiveFilter("appointment")}
+          className={activeFilter === "appointment" ? "data-[state=active]:bg-primary" : ""}
+        >
+          Appointments
+        </TabsTrigger>
+        <TabsTrigger 
+          value="lifestyle" 
+          onClick={() => setActiveFilter("lifestyle")}
+          className={activeFilter === "lifestyle" ? "data-[state=active]:bg-primary" : ""}
+        >
+          Lifestyle
+        </TabsTrigger>
       </TabsList>
     </div>
   );

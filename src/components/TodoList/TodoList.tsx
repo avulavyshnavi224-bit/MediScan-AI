@@ -15,6 +15,7 @@ interface TodoListProps {
   onToggleTodo: (id: string) => void;
   onDeleteTodo: (id: string) => void;
   isCustomList?: boolean;
+  onSaveAll?: () => void;
 }
 
 const TodoList: React.FC<TodoListProps> = ({
@@ -22,7 +23,8 @@ const TodoList: React.FC<TodoListProps> = ({
   onAddTodo,
   onToggleTodo,
   onDeleteTodo,
-  isCustomList = false
+  isCustomList = false,
+  onSaveAll
 }) => {
   const [newTodoText, setNewTodoText] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("lifestyle");
@@ -102,6 +104,14 @@ const TodoList: React.FC<TodoListProps> = ({
               <Button onClick={handleAddTodo} className="bg-gradient-to-r from-blue-600 to-primary hover:opacity-90">
                 <Plus className="h-4 w-4 mr-2" />
                 Add
+              </Button>
+            </div>
+          )}
+
+          {onSaveAll && (
+            <div className="mb-4">
+              <Button onClick={onSaveAll} className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:opacity-90">
+                Save All Tasks to Personal List
               </Button>
             </div>
           )}
