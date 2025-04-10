@@ -30,14 +30,12 @@ const TodoFilters: React.FC<TodoFiltersProps> = ({
         />
       </div>
       
-      <Tabs value={activeFilter} onValueChange={setActiveFilter}>
-        <TabsList className="grid grid-cols-4 w-full">
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="medication">Medication</TabsTrigger>
-          <TabsTrigger value="appointment">Appointments</TabsTrigger>
-          <TabsTrigger value="lifestyle">Lifestyle</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <TabsList className="grid grid-cols-4 w-full">
+        <TabsTrigger value="all">All</TabsTrigger>
+        <TabsTrigger value="medication">Medication</TabsTrigger>
+        <TabsTrigger value="appointment">Appointments</TabsTrigger>
+        <TabsTrigger value="lifestyle">Lifestyle</TabsTrigger>
+      </TabsList>
     </div>
   );
 };

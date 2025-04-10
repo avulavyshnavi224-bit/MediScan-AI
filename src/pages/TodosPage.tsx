@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Container } from "@/components/ui/container";
 import TodoList from "@/components/TodoList/TodoList";
@@ -210,43 +209,43 @@ const TodosPage: React.FC = () => {
                       <span>Health Tasks</span>
                     </TabsTrigger>
                   </TabsList>
+                
+                  <CardContent>
+                    <TabsContent value="custom" className="animate-fade-in space-y-4 mt-4">
+                      <TodoList
+                        items={customTodos}
+                        onAddTodo={handleAddTodo}
+                        onToggleTodo={(id) => handleToggleTodo(id, true)}
+                        onDeleteTodo={(id) => handleDeleteTodo(id, true)}
+                        isCustomList={true}
+                      />
+                    </TabsContent>
+                    
+                    <TabsContent value="ai" className="animate-fade-in space-y-4 mt-4">
+                      <div className="flex justify-between items-center mb-4">
+                        <div>
+                          <h2 className="text-lg font-semibold text-white">AI-Generated Health Tasks</h2>
+                          <p className="text-sm text-gray-400">Based on your prescriptions and health data</p>
+                        </div>
+                        <Button 
+                          onClick={handleGenerateAI} 
+                          disabled={isLoading}
+                          className="bg-gradient-to-r from-purple-600 to-blue-600 hover:opacity-90"
+                        >
+                          {isLoading ? "Generating..." : "Regenerate Tasks"}
+                        </Button>
+                      </div>
+                      
+                      <TodoList
+                        items={aiTodos}
+                        onToggleTodo={(id) => handleToggleTodo(id, false)}
+                        onDeleteTodo={(id) => handleDeleteTodo(id, false)}
+                        isCustomList={false}
+                      />
+                    </TabsContent>
+                  </CardContent>
                 </Tabs>
               </CardHeader>
-              
-              <CardContent>
-                <TabsContent value="custom" className="animate-fade-in space-y-4">
-                  <TodoList
-                    items={customTodos}
-                    onAddTodo={handleAddTodo}
-                    onToggleTodo={(id) => handleToggleTodo(id, true)}
-                    onDeleteTodo={(id) => handleDeleteTodo(id, true)}
-                    isCustomList={true}
-                  />
-                </TabsContent>
-                
-                <TabsContent value="ai" className="animate-fade-in space-y-4">
-                  <div className="flex justify-between items-center mb-4">
-                    <div>
-                      <h2 className="text-lg font-semibold text-white">AI-Generated Health Tasks</h2>
-                      <p className="text-sm text-gray-400">Based on your prescriptions and health data</p>
-                    </div>
-                    <Button 
-                      onClick={handleGenerateAI} 
-                      disabled={isLoading}
-                      className="bg-gradient-to-r from-purple-600 to-blue-600 hover:opacity-90"
-                    >
-                      {isLoading ? "Generating..." : "Regenerate Tasks"}
-                    </Button>
-                  </div>
-                  
-                  <TodoList
-                    items={aiTodos}
-                    onToggleTodo={(id) => handleToggleTodo(id, false)}
-                    onDeleteTodo={(id) => handleDeleteTodo(id, false)}
-                    isCustomList={false}
-                  />
-                </TabsContent>
-              </CardContent>
             </Card>
           </div>
         </div>

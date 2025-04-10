@@ -72,7 +72,7 @@ const TodoList: React.FC<TodoListProps> = ({
           setSearchQuery={setSearchQuery}
         />
 
-        <TabsContent value={activeFilter}>
+        <TabsContent value={activeFilter} className="mt-4">
           {isCustomList && (
             <div className="flex gap-2 mb-6">
               <Select
