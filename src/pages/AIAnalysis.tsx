@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
-import { Mic, Upload, BarChart3, BrainCircuit, MessageSquare, AlarmClock, Waveform } from "lucide-react";
+import { Mic, Upload, BarChart3, BrainCircuit, MessageSquare, AlarmClock, Activity } from "lucide-react";
 import { toast } from "sonner";
 
 interface AnalysisResult {
@@ -184,7 +184,7 @@ const AIAnalysis: React.FC = () => {
                   </Button>
                   {isRecording && (
                     <div className="w-full flex justify-center mb-4">
-                      <Waveform className="h-12 w-full text-primary" />
+                      <Activity className="h-12 w-full text-primary animate-pulse" />
                     </div>
                   )}
                   <p className="text-sm text-muted-foreground">
