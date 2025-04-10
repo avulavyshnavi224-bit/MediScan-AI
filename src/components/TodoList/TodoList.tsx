@@ -1,210 +1,123 @@
+
 import React, { useState } from "react";
-import { Calendar, CheckCircle2, Clock, Pill, User, Plus, Brain } from "lucide-react";
-import { TodoItem } from "@/services/aiService";
-import { Checkbox } from "@/components/ui/checkbox";
+import { TodoItem as TodoItemType } from "@/services/aiService";
+import TodoItem from "./TodoItem";
+import TodoFilters from "./TodoFilters";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface TodoListProps {
-  items?: TodoItem[];
-  onAddTodo?: (title: string, description: string) => void;
-  onToggleTodo?: (id: string) => void;
-  onDeleteTodo?: (id: string) => void;
+  items: TodoItemType[];
+  onAddTodo?: (title: string, category: string) => void;
+  onToggleTodo: (id: string) => void;
+  onDeleteTodo: (id: string) => void;
   isCustomList?: boolean;
 }
 
-const TodoList: React.FC<TodoListProps> = ({ 
-  items: initialItems = [], 
+const TodoList: React.FC<TodoListProps> = ({
+  items,
   onAddTodo,
   onToggleTodo,
   onDeleteTodo,
   isCustomList = false
 }) => {
-  const [items, setItems] = useState<TodoItem[]>(initialItems);
   const [newTodoText, setNewTodoText] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<'medication' | 'appointment' | 'lifestyle' | 'test'>('lifestyle');
-  const [activeTab, setActiveTab] = useState("ai");
-  
-  const handleToggleComplete = (id: string) => {
-    setItems(prevItems => 
-      prevItems.map(item => 
-        item.id === id ? { ...item, completed: !item.completed } : item
-      )
-    );
+  const [selectedCategory, setSelectedCategory] = useState<string>("lifestyle");
+  const [activeFilter, setActiveFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const handleAddTodo = () => {
+    if (!newTodoText.trim() || !onAddTodo) return;
     
-    if (onToggleTodo) {
-      onToggleTodo(id);
-    }
+    onAddTodo(newTodoText, selectedCategory);
+    setNewTodoText("");
   };
 
-  const handleAddCustomTodo = () => {
-    if (!newTodoText.trim()) return;
-    
-    const newTodo: TodoItem = {
-      id: `custom-${Date.now()}`,
-      task: newTodoText,
-      category: selectedCategory,
-      completed: false,
-      isCustom: true
-    };
-    
-    setItems([newTodo, ...items]);
-    setNewTodoText("");
-    
-    if (onAddTodo) {
-      onAddTodo(newTodoText, selectedCategory);
-    }
-  };
-  
-  const aiGeneratedItems = items.filter(item => !item.isCustom);
-  const customItems = items.filter(item => item.isCustom);
-  
-  const activeItems = activeTab === "ai" ? aiGeneratedItems : customItems;
-  
-  const groupedItems = {
-    medication: activeItems.filter(item => item.category === 'medication'),
-    appointment: activeItems.filter(item => item.category === 'appointment'),
-    lifestyle: activeItems.filter(item => item.category === 'lifestyle'),
-    test: activeItems.filter(item => item.category === 'test')
-  };
-  
-  const getCategoryIcon = (category: string) => {
-    switch (category) {
-      case 'medication':
-        return <Pill className="h-4 w-4 text-blue-500" />;
-      case 'appointment':
-        return <Calendar className="h-4 w-4 text-healthcare-500" />;
-      case 'lifestyle':
-        return <User className="h-4 w-4 text-purple-500" />;
-      case 'test':
-        return <Clock className="h-4 w-4 text-amber-500" />;
-      default:
-        return <CheckCircle2 className="h-4 w-4 text-gray-500" />;
-    }
-  };
-  
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'medication':
-        return 'bg-blue-50 text-blue-800';
-      case 'appointment':
-        return 'bg-healthcare-50 text-healthcare-800';
-      case 'lifestyle':
-        return 'bg-purple-50 text-purple-800';
-      case 'test':
-        return 'bg-amber-50 text-amber-800';
-      default:
-        return 'bg-gray-50 text-gray-800';
-    }
-  };
-  
-  const completedCount = activeItems.filter(item => item.completed).length;
-  const completionPercentage = activeItems.length > 0 ? Math.round((completedCount / activeItems.length) * 100) : 0;
-  
+  const filteredItems = items.filter(item => {
+    const matchesFilter = activeFilter === "all" || item.category === activeFilter;
+    const matchesSearch = item.task.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesFilter && matchesSearch;
+  });
+
+  const completedCount = items.filter(item => item.completed).length;
+  const progressPercentage = items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0;
+
   return (
-    <div className="border rounded-lg overflow-hidden">
-      <Tabs defaultValue="ai" value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <div className="p-4 border-b bg-gray-50">
-          <TabsList className="grid w-full grid-cols-2 mb-4">
-            <TabsTrigger value="ai" className="flex items-center">
-              <Brain className="mr-2 h-4 w-4" />
-              AI Generated
-            </TabsTrigger>
-            <TabsTrigger value="custom" className="flex items-center">
-              <Plus className="mr-2 h-4 w-4" />
-              Custom
-            </TabsTrigger>
-          </TabsList>
+    <div className="space-y-6">
+      <div className="flex justify-between items-center mb-4 text-white">
+        <div>
+          <h3 className="text-xl font-semibold mb-1">Progress</h3>
+          <p className="text-sm text-gray-400">{completedCount} of {items.length} tasks completed</p>
+        </div>
+        <div className="text-right">
+          <span className="text-lg font-bold">{progressPercentage}%</span>
+        </div>
+      </div>
+
+      <div className="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
+        <div 
+          className="h-full bg-gradient-to-r from-blue-500 to-primary transition-all duration-500"
+          style={{ width: `${progressPercentage}%` }}
+        ></div>
+      </div>
+
+      <TodoFilters 
+        activeFilter={activeFilter}
+        setActiveFilter={setActiveFilter}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+      />
+
+      {isCustomList && (
+        <div className="flex gap-2 mb-6">
+          <Select
+            value={selectedCategory}
+            onValueChange={setSelectedCategory}
+          >
+            <SelectTrigger className="w-[160px] bg-black/20 border-white/10">
+              <SelectValue placeholder="Category" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="medication">Medication</SelectItem>
+              <SelectItem value="appointment">Appointment</SelectItem>
+              <SelectItem value="lifestyle">Lifestyle</SelectItem>
+              <SelectItem value="test">Test</SelectItem>
+            </SelectContent>
+          </Select>
           
-          <div className="flex justify-between items-center mb-2">
-            <h3 className="font-medium">Progress</h3>
-            <span className="text-sm font-medium">{completionPercentage}% Complete</span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-2.5">
-            <div 
-              className="bg-healthcare-500 h-2.5 rounded-full transition-all duration-500"
-              style={{ width: `${completionPercentage}%` }}
-            ></div>
-          </div>
+          <Input
+            placeholder="Add a new todo..."
+            value={newTodoText}
+            onChange={(e) => setNewTodoText(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleAddTodo()}
+            className="flex-1 bg-black/20 border-white/10"
+          />
+          
+          <Button onClick={handleAddTodo} className="bg-gradient-to-r from-blue-600 to-primary hover:opacity-90">
+            <Plus className="h-4 w-4 mr-2" />
+            Add
+          </Button>
         </div>
-      
-        <TabsContent value="custom" className="p-4 border-b">
-          <div className="flex space-x-2">
-            <select 
-              className="bg-gray-50 border border-gray-300 rounded-md px-3 py-2 text-sm"
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value as any)}
-            >
-              <option value="medication">Medication</option>
-              <option value="appointment">Appointment</option>
-              <option value="lifestyle">Lifestyle</option>
-              <option value="test">Test</option>
-            </select>
-            <Input
-              placeholder="Add a new todo..."
-              value={newTodoText}
-              onChange={(e) => setNewTodoText(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleAddCustomTodo()}
-              className="flex-1"
+      )}
+
+      <div className="space-y-1">
+        {filteredItems.length > 0 ? (
+          filteredItems.map(item => (
+            <TodoItem
+              key={item.id}
+              item={item}
+              onToggle={onToggleTodo}
+              onDelete={onDeleteTodo}
             />
-            <Button onClick={handleAddCustomTodo}>
-              <Plus className="h-4 w-4" />
-              Add
-            </Button>
+          ))
+        ) : (
+          <div className="text-center p-8 border border-dashed rounded-lg border-white/10">
+            <p className="text-gray-400">No tasks found. {searchQuery ? "Try a different search term." : isCustomList ? "Add some tasks above!" : "Tasks will appear here."}</p>
           </div>
-        </TabsContent>
-      
-        <div className="divide-y">
-          {Object.entries(groupedItems).map(([category, categoryItems]) => 
-            categoryItems.length > 0 && (
-              <div key={category} className="py-2">
-                <div className="px-4 py-2">
-                  <span className={`text-xs font-medium px-2 py-1 rounded-full ${getCategoryColor(category)}`}>
-                    {category.charAt(0).toUpperCase() + category.slice(1)}
-                  </span>
-                </div>
-                <ul className="divide-y">
-                  {categoryItems.map(item => (
-                    <li key={item.id} className="flex items-center px-4 py-3 hover:bg-gray-50 transition-colors">
-                      <Checkbox 
-                        checked={item.completed}
-                        onCheckedChange={() => handleToggleComplete(item.id)}
-                        className="mr-3"
-                      />
-                      <div className="flex-1">
-                        <p className={`${item.completed ? 'line-through text-gray-400' : 'text-gray-800'}`}>
-                          {item.task}
-                        </p>
-                        {item.dueDate && (
-                          <p className="text-xs text-gray-500 flex items-center mt-1">
-                            <Calendar size={12} className="mr-1" />
-                            Due: {new Date(item.dueDate).toLocaleDateString()}
-                          </p>
-                        )}
-                      </div>
-                      <div className="ml-2 flex items-center">
-                        {getCategoryIcon(item.category)}
-                        {onDeleteTodo && (
-                          <button 
-                            onClick={() => {
-                              setItems(items.filter(i => i.id !== item.id));
-                              onDeleteTodo(item.id);
-                            }}
-                            className="ml-3 text-gray-400 hover:text-red-500"
-                          >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
-                          </button>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )
-          )}
-        </div>
-      </Tabs>
+        )}
+      </div>
     </div>
   );
 };

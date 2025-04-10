@@ -6,7 +6,8 @@ import { useToast } from "@/hooks/use-toast";
 import { TodoItem, generateTodoList } from "@/services/aiService";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Brain, ListChecks } from "lucide-react";
+import { Brain, ListChecks, Plus } from "lucide-react";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 const TodosPage: React.FC = () => {
   const { toast } = useToast();
@@ -60,11 +61,11 @@ const TodosPage: React.FC = () => {
     ]);
   }, []);
 
-  const handleAddTodo = (title: string, description: string) => {
+  const handleAddTodo = (title: string, category: string) => {
     const newTodo: TodoItem = {
       id: `custom-${Date.now()}`,
       task: title,
-      category: "lifestyle",
+      category: category as 'medication' | 'appointment' | 'lifestyle' | 'test',
       completed: false,
       isCustom: true
     };
@@ -156,60 +157,98 @@ const TodosPage: React.FC = () => {
 
   return (
     <Container>
-      <div className="p-6 max-w-4xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-3xl font-bold text-gradient">Todo List</h1>
-            <p className="text-muted-foreground mt-2">
-              Manage your healthcare tasks and reminders
-            </p>
-          </div>
+      <div className="p-6 max-w-5xl mx-auto">
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-500 to-primary bg-clip-text text-transparent">
+            Todo Management
+          </h1>
+          <p className="text-gray-400 mt-2">
+            Organize your health tasks and personal reminders
+          </p>
         </div>
         
-        <div className="glass-card rounded-xl overflow-hidden">
-          <Tabs defaultValue="custom" className="w-full">
-            <div className="p-4 border-b border-border/40 bg-black/20">
-              <TabsList className="grid grid-cols-2 w-full">
-                <TabsTrigger value="custom" className="flex items-center gap-2">
-                  <ListChecks size={16} />
-                  <span>Custom Tasks</span>
-                </TabsTrigger>
-                <TabsTrigger value="ai" className="flex items-center gap-2">
-                  <Brain size={16} />
-                  <span>AI Generated</span>
-                </TabsTrigger>
-              </TabsList>
-            </div>
-            
-            <TabsContent value="custom" className="p-6 animate-fade-in">
-              <TodoList
-                items={customTodos}
-                onAddTodo={handleAddTodo}
-                onToggleTodo={(id) => handleToggleTodo(id, true)}
-                onDeleteTodo={(id) => handleDeleteTodo(id, true)}
-                isCustomList={true}
-              />
-            </TabsContent>
-            
-            <TabsContent value="ai" className="p-6 animate-fade-in">
-              <div className="mb-4 flex justify-between items-center">
-                <h2 className="text-xl font-semibold">AI-Generated Health Tasks</h2>
-                <Button 
-                  onClick={handleGenerateAI} 
-                  disabled={isLoading}
-                  className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
-                >
-                  {isLoading ? "Generating..." : "Regenerate Tasks"}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="md:col-span-1">
+            <Card className="glass-card border-white/10 backdrop-blur-sm h-full">
+              <CardHeader>
+                <CardTitle className="text-white">Quick Add</CardTitle>
+                <CardDescription className="text-gray-400">Add a new task quickly</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button className="w-full bg-gradient-to-r from-blue-600 to-primary hover:opacity-90" onClick={() => document.getElementById('todo-input')?.focus()}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  New Task
                 </Button>
-              </div>
-              <TodoList
-                items={aiTodos}
-                onToggleTodo={(id) => handleToggleTodo(id, false)}
-                onDeleteTodo={(id) => handleDeleteTodo(id, false)}
-                isCustomList={false}
-              />
-            </TabsContent>
-          </Tabs>
+              </CardContent>
+              <CardFooter className="flex flex-col items-start space-y-2 border-t border-white/10 pt-4">
+                <p className="text-xs text-gray-400">Task Statistics</p>
+                <div className="grid grid-cols-2 gap-4 w-full">
+                  <div className="text-center p-2 bg-black/20 rounded-lg">
+                    <p className="text-lg font-bold text-white">{customTodos.length}</p>
+                    <p className="text-xs text-gray-400">Personal</p>
+                  </div>
+                  <div className="text-center p-2 bg-black/20 rounded-lg">
+                    <p className="text-lg font-bold text-white">{aiTodos.length}</p>
+                    <p className="text-xs text-gray-400">Health</p>
+                  </div>
+                </div>
+              </CardFooter>
+            </Card>
+          </div>
+          
+          <div className="md:col-span-3">
+            <Card className="glass-card border-white/10 backdrop-blur-sm">
+              <CardHeader className="pb-2">
+                <Tabs defaultValue="custom" className="w-full">
+                  <TabsList className="grid grid-cols-2 w-full">
+                    <TabsTrigger value="custom" className="flex items-center gap-2">
+                      <ListChecks size={16} />
+                      <span>Personal Tasks</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="ai" className="flex items-center gap-2">
+                      <Brain size={16} />
+                      <span>Health Tasks</span>
+                    </TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              </CardHeader>
+              
+              <CardContent>
+                <TabsContent value="custom" className="animate-fade-in space-y-4">
+                  <TodoList
+                    items={customTodos}
+                    onAddTodo={handleAddTodo}
+                    onToggleTodo={(id) => handleToggleTodo(id, true)}
+                    onDeleteTodo={(id) => handleDeleteTodo(id, true)}
+                    isCustomList={true}
+                  />
+                </TabsContent>
+                
+                <TabsContent value="ai" className="animate-fade-in space-y-4">
+                  <div className="flex justify-between items-center mb-4">
+                    <div>
+                      <h2 className="text-lg font-semibold text-white">AI-Generated Health Tasks</h2>
+                      <p className="text-sm text-gray-400">Based on your prescriptions and health data</p>
+                    </div>
+                    <Button 
+                      onClick={handleGenerateAI} 
+                      disabled={isLoading}
+                      className="bg-gradient-to-r from-purple-600 to-blue-600 hover:opacity-90"
+                    >
+                      {isLoading ? "Generating..." : "Regenerate Tasks"}
+                    </Button>
+                  </div>
+                  
+                  <TodoList
+                    items={aiTodos}
+                    onToggleTodo={(id) => handleToggleTodo(id, false)}
+                    onDeleteTodo={(id) => handleDeleteTodo(id, false)}
+                    isCustomList={false}
+                  />
+                </TabsContent>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </Container>

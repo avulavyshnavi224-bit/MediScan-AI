@@ -33,7 +33,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   }, [location]);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-black">
       {isLoading && (
         <div className="fixed top-0 left-0 right-0 z-50">
           <Progress value={progress} className="h-1" />
@@ -42,7 +42,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       <Header />
       <div className="flex flex-1 relative">
         <SideNav />
-        <main className="flex-1 min-h-screen">
+        <main className="flex-1 pt-16 md:pl-64 min-h-screen">
           {children}
         </main>
       </div>
