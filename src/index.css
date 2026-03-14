@@ -4,42 +4,42 @@
 
 @layer base {
   :root {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
+    --background: 210 40% 98%; /* Light slate background */
+    --foreground: 222.2 84% 4.9%;
 
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
+    --card: 0 0% 100%; /* White card */
+    --card-foreground: 222.2 84% 4.9%;
 
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
 
-    --primary: 263 90% 51%;
-    --primary-foreground: 0 0% 98%;
+    --primary: 221.2 83.2% 53.3%; /* Professional Blue */
+    --primary-foreground: 210 40% 98%;
 
-    --secondary: 240 4% 16%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
 
-    --muted: 240 4% 16%;
-    --muted-foreground: 240 5% 65%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
 
-    --accent: 240 4% 16%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
 
-    --border: 240 4% 16%;
-    --input: 240 4% 16%;
-    --ring: 240 5% 65%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
 
-    --sidebar-background: 240 10% 3.9%;
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 263 90% 51%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4% 16%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 240 4% 16%;
-    --sidebar-ring: 240 5% 65%;
+    --sidebar-background: 210 40% 98%;
+    --sidebar-foreground: 222.2 84% 4.9%;
+    --sidebar-primary: 221.2 83.2% 53.3%;
+    --sidebar-primary-foreground: 210 40% 98%;
+    --sidebar-accent: 210 40% 96.1%;
+    --sidebar-accent-foreground: 222.2 47.4% 11.2%;
+    --sidebar-border: 214.3 31.8% 91.4%;
+    --sidebar-ring: 221.2 83.2% 53.3%;
 
     --radius: 0.5rem;
   }
@@ -51,8 +51,17 @@
   }
 
   body {
-    @apply bg-gradient-to-br from-black via-slate-950 to-slate-900 text-foreground min-h-screen;
+    @apply bg-gradient-to-br from-slate-50 via-indigo-50/40 to-white text-slate-800 min-h-screen relative;
     background-attachment: fixed;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(14, 165, 233, 0.06), transparent 25%);
+    z-index: -1;
+    pointer-events: none;
   }
 }
 
@@ -62,35 +71,35 @@
   }
   
   .healthcare-card {
-    @apply bg-black/30 backdrop-blur-md border border-white/10 rounded-lg shadow-xl p-6 transition-all duration-300 hover:shadow-2xl;
+    @apply bg-purple-50/70 backdrop-blur-md border border-purple-200/60 rounded-lg shadow-sm p-6 transition-all duration-300 hover:shadow-md hover:bg-purple-100/80 text-purple-900;
   }
   
   .healthcare-button-primary {
-    @apply bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-medium py-2 px-4 rounded-md transition-colors shadow-lg hover:shadow-xl;
+    @apply bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-2 px-4 rounded-md transition-all shadow hover:shadow-md;
   }
   
   .healthcare-button-secondary {
-    @apply bg-gradient-to-r from-slate-700 to-slate-900 hover:from-slate-800 hover:to-slate-950 text-white font-medium py-2 px-4 rounded-md transition-colors shadow-lg;
+    @apply bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 font-medium py-2 px-4 rounded-md transition-all shadow-sm hover:shadow;
   }
   
   .healthcare-input {
-    @apply w-full rounded-md border border-white/10 bg-black/40 backdrop-blur-sm px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/70 shadow-inner;
+    @apply w-full rounded-md border border-purple-200 bg-purple-50/80 backdrop-blur-sm px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500/50 shadow-sm text-purple-900 placeholder:text-purple-400;
   }
 
   .text-gradient {
-    @apply bg-gradient-to-br from-purple-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent;
   }
 
   .glass-card {
-    @apply bg-black/50 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)] rounded-xl;
+    @apply bg-purple-50/80 backdrop-blur-xl border border-purple-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-xl text-purple-950;
   }
   
   .settings-glass-card {
-    @apply bg-black/60 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)] rounded-xl transition-all duration-300 hover:shadow-[0_12px_48px_rgba(255,255,255,0.1)];
+    @apply bg-purple-50/80 backdrop-blur-xl border border-purple-200/60 shadow-[0_4px_24px_rgba(0,0,0,0.06)] rounded-xl transition-all duration-300 hover:shadow-[0_8px_32px_rgba(0,0,0,0.08)] text-purple-950;
   }
   
   .settings-btn {
-    @apply bg-gradient-to-r from-[#4a4e58] via-white to-[#716778] text-gray-200 transition-all duration-300 hover:text-black hover:bg-white hover:bg-none;
+    @apply bg-purple-50 text-purple-700 border border-purple-200 transition-all duration-300 hover:text-purple-900 hover:bg-purple-100 shadow-sm;
   }
 }
 
@@ -138,7 +147,7 @@
 }
 
 .luxury-gradient {
-  background: linear-gradient(135deg, #000000, #1a1a2e, #16213e);
+  background: linear-gradient(135deg, #f8fafc, #eff6ff, #f0fdf4);
   background-size: 400% 400%;
   animation: gradient 15s ease infinite;
 }

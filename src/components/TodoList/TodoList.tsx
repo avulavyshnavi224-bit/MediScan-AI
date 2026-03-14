@@ -81,7 +81,7 @@ const TodoList: React.FC<TodoListProps> = ({
                 value={selectedCategory}
                 onValueChange={setSelectedCategory}
               >
-                <SelectTrigger className="w-[160px] bg-black/20 border-white/10">
+                <SelectTrigger className="w-[160px] bg-purple-100/60 border-purple-200">
                   <SelectValue placeholder="Category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -97,7 +97,7 @@ const TodoList: React.FC<TodoListProps> = ({
                 value={newTodoText}
                 onChange={(e) => setNewTodoText(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleAddTodo()}
-                className="flex-1 bg-black/20 border-white/10"
+                className="flex-1 bg-purple-100/60 border-purple-200"
                 id="todo-input"
               />
               

@@ -1,38 +1,18 @@
 
 import React from "react";
 import { Link } from "react-router-dom";
-import { Calendar, FileText, Activity, Heart } from "lucide-react";
+import { Calendar, FileText, Activity, Stethoscope } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 const Dashboard: React.FC = () => {
   return (
     <div className="healthcare-container py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome to AICare</h1>
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome to MediScan AI</h1>
         <p className="text-gray-600">Your AI-powered healthcare assistant</p>
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <Card className="border-healthcare-100 hover:border-healthcare-300 transition-colors">
-          <CardHeader className="pb-2">
-            <div className="w-12 h-12 rounded-full bg-healthcare-100 flex items-center justify-center mb-2">
-              <Calendar className="h-6 w-6 text-healthcare-600" />
-            </div>
-            <CardTitle>Doctor Appointments</CardTitle>
-            <CardDescription>Find and book appointments with specialists</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-gray-600">
-              Easily schedule appointments with qualified healthcare professionals in your area.
-            </p>
-          </CardContent>
-          <CardFooter>
-            <Link to="/appointments" className="healthcare-button-primary w-full text-center">
-              Book Appointment
-            </Link>
-          </CardFooter>
-        </Card>
-        
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="border-healthcare-100 hover:border-healthcare-300 transition-colors">
           <CardHeader className="pb-2">
             <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-2">
@@ -75,19 +55,9 @@ const Dashboard: React.FC = () => {
       </div>
       
       <div className="mt-12">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">How AICare Helps You</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mb-6">How MediScan AI Helps You</h2>
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="flex flex-col items-center text-center">
-            <div className="w-16 h-16 rounded-full bg-healthcare-100 flex items-center justify-center mb-4">
-              <Calendar className="h-8 w-8 text-healthcare-600" />
-            </div>
-            <h3 className="text-lg font-semibold mb-2">Easy Appointment Booking</h3>
-            <p className="text-gray-600">
-              Find and book appointments with qualified healthcare professionals in your area.
-            </p>
-          </div>
-          
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="flex flex-col items-center text-center">
             <div className="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center mb-4">
               <FileText className="h-8 w-8 text-blue-600" />
@@ -100,7 +70,7 @@ const Dashboard: React.FC = () => {
           
           <div className="flex flex-col items-center text-center">
             <div className="w-16 h-16 rounded-full bg-purple-100 flex items-center justify-center mb-4">
-              <Heart className="h-8 w-8 text-purple-600" />
+              <Stethoscope className="h-8 w-8 text-purple-600" />
             </div>
             <h3 className="text-lg font-semibold mb-2">Personalized Health Plans</h3>
             <p className="text-gray-600">

@@ -11,34 +11,11 @@ const Home: React.FC = () => {
     <Container>
       <div className="py-8">
         <div className="mb-8 animate-fade-in">
-          <h1 className="text-3xl font-bold text-gradient mb-2">Welcome to AICare</h1>
+          <h1 className="text-3xl font-bold text-gradient mb-2">Welcome to MediScan AI</h1>
           <p className="text-muted-foreground">Your AI-powered healthcare assistant</p>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 staggered-animation">
-          <Card className="glass-card hover:shadow-lg transition-all duration-300 hover:translate-y-[-5px]">
-            <CardHeader className="pb-2">
-              <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center mb-2">
-                <Calendar className="h-6 w-6 text-primary" />
-              </div>
-              <CardTitle className="text-gradient">Doctor Appointments</CardTitle>
-              <CardDescription className="text-muted-foreground">Find and book appointments with specialists</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-foreground/80">
-                Easily schedule appointments with qualified healthcare professionals in your area.
-              </p>
-            </CardContent>
-            <CardFooter>
-              <Link to="/appointments" className="w-full">
-                <Button className="w-full flex items-center justify-between">
-                  Book Appointment
-                  <ArrowRight size={16} />
-                </Button>
-              </Link>
-            </CardFooter>
-          </Card>
-          
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 staggered-animation">
           <Card className="glass-card hover:shadow-lg transition-all duration-300 hover:translate-y-[-5px]">
             <CardHeader className="pb-2">
               <div className="w-12 h-12 rounded-full bg-blue-900/20 flex items-center justify-center mb-2">

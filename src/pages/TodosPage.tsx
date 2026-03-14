@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Container } from "@/components/ui/container";
 import TodoList from "@/components/TodoList/TodoList";
 import TodoFilters from "@/components/TodoList/TodoFilters";
-import { getSavedTodos, TodoItem } from "@/services/aiService";
+import { getSavedTodos, TodoItem, toggleTodo as persistToggleTodo, deleteTodo as persistDeleteTodo, saveTodoToList } from "@/services/aiService";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -99,16 +99,18 @@ const TodosPage = () => {
     setFilteredTodos(filtered);
   }, [todos, currentTab, currentCategory]);
 
-  const handleToggleTodo = (id: string) => {
+  const handleToggleTodo = async (id: string) => {
     const updatedTodos = todos.map(todo => 
       todo.id === id ? { ...todo, completed: !todo.completed } : todo
     );
     setTodos(updatedTodos);
+    await persistToggleTodo(id);
   };
 
-  const handleDeleteTodo = (id: string) => {
+  const handleDeleteTodo = async (id: string) => {
     const updatedTodos = todos.filter(todo => todo.id !== id);
     setTodos(updatedTodos);
+    await persistDeleteTodo(id);
     
     toast({
       title: "Todo Deleted",
@@ -116,16 +118,17 @@ const TodosPage = () => {
     });
   };
 
-  const handleAddTodo = () => {
+  const handleAddTodo = async () => {
     const newTodo: TodoItem = {
       id: `todo-${Date.now()}`,
-      task: "New task",
+      task: "New health task",
       category: "lifestyle",
       completed: false,
       isCustom: true
     };
     
     setTodos([newTodo, ...todos]);
+    await saveTodoToList(newTodo);
     
     toast({
       title: "Todo Added",
@@ -158,14 +161,23 @@ const TodosPage = () => {
             </div>
           </CardHeader>
           <CardContent>
-            <TodoFilters currentCategory={currentCategory} onCategoryChange={setCurrentCategory} />
-            
             <div className="mt-4">
               <TodoList 
-                todos={filteredTodos} 
-                onToggle={handleToggleTodo} 
-                onDelete={handleDeleteTodo}
-                isLoading={loading}
+                items={filteredTodos} 
+                onToggleTodo={handleToggleTodo} 
+                onDeleteTodo={handleDeleteTodo}
+                isCustomList={true}
+                onAddTodo={(title, category) => {
+                  const newTodo: TodoItem = {
+                    id: `todo-${Date.now()}`,
+                    task: title,
+                    category: category as any,
+                    completed: false,
+                    isCustom: true
+                  };
+                  setTodos([newTodo, ...todos]);
+                  saveTodoToList(newTodo);
+                }}
               />
             </div>
           </CardContent>

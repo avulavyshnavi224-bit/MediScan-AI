@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { 
-  ActivityIcon, Calendar, FileText, User, 
+  Calendar, FileText, User, 
   List, Dumbbell, LayoutDashboard, Settings,
   Menu, X, FolderOpen, ChevronDown, ChevronUp,
   ChevronLeft, ChevronRight, BrainCircuit
@@ -20,7 +20,6 @@ const SideNav: React.FC = () => {
 
   const navItems = [
     { path: "/", icon: <LayoutDashboard size={20} />, label: "Dashboard" },
-    { path: "/appointments", icon: <Calendar size={20} />, label: "Appointments" },
     { path: "/prescriptions", icon: <FileText size={20} />, label: "Prescriptions" },
     { path: "/files", icon: <FolderOpen size={20} />, label: "Files" },
     { path: "/todos", icon: <List size={20} />, label: "Todo List" },
@@ -35,7 +34,7 @@ const SideNav: React.FC = () => {
       {/* Mobile overlay */}
       {expanded && (
         <div 
-          className="md:hidden fixed inset-0 bg-black/50 z-40"
+          className="md:hidden fixed inset-0 bg-purple-900/40 backdrop-blur-sm z-40"
           onClick={() => setExpanded(false)}
         />
       )}
@@ -74,8 +73,8 @@ const SideNav: React.FC = () => {
                     className={cn(
                       "flex items-center px-2 py-2 rounded-md text-sm font-medium transition-colors group",
                       isActive(item.path) 
-                        ? "bg-primary/20 text-primary" 
-                        : "text-muted-foreground hover:text-white hover:bg-sidebar-accent"
+                        ? "bg-purple-100 text-purple-700" 
+                        : "text-muted-foreground hover:text-purple-900 hover:bg-purple-50"
                     )}
                     onClick={() => setExpanded(false)}
                   >

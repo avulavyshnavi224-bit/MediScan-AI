@@ -146,7 +146,7 @@ const WorkoutsPage = () => {
           
           <div className="lg:col-span-2">
             {activeWorkout ? (
-              <WorkoutPlanComponent workout={activeWorkout} />
+              <WorkoutPlanComponent plan={activeWorkout} />
             ) : (
               <Card className="h-full bg-sidebar-accent/30 border-border">
                 <CardContent className="flex items-center justify-center min-h-[400px]">

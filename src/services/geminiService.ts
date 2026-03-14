@@ -5,11 +5,11 @@ import { supabase } from "@/integrations/supabase/client";
 // Check if running in browser environment
 const isBrowser = typeof window !== 'undefined';
 
-// This is a placeholder - in production, use environment variables
-const API_KEY = "USE_EDGE_FUNCTION_INSTEAD";
+// This uses the explicit VITE_ key from importing the environment
+const API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "";
 
 // Initialize the Gemini API
-const genAI = API_KEY !== "USE_EDGE_FUNCTION_INSTEAD" ? new GoogleGenerativeAI(API_KEY) : null;
+const genAI = API_KEY ? new GoogleGenerativeAI(API_KEY) : null;
 
 export interface GeminiAnalysisResult {
   mentalHealthMarkers: {
@@ -140,23 +140,39 @@ export const analyzePrescription = async (
   userId?: string
 ): Promise<any> => {
   try {
-    // Convert the image to base64
-    const base64Image = await fileToBase64(prescriptionImage);
-    
-    // Call the Supabase Edge Function
-    const { data, error } = await supabase.functions.invoke('analyze-prescription', {
-      body: { 
-        image: base64Image,
-        userId
-      }
-    });
-    
-    if (error) {
-      console.error("Error calling analyze-prescription function:", error);
-      throw new Error(error.message);
+    if (!genAI) {
+      throw new Error("Gemini API key is missing. Please add VITE_GEMINI_API_KEY to your .env file.");
     }
     
-    return data.analysis;
+    // Get the model
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    
+    // Convert the image to base64
+    const base64Image = await fileToBase64(prescriptionImage);
+    const splitData = base64Image.split(",");
+    const mimeType = splitData[0].match(/:(.*?);/)?.[1] || "image/jpeg";
+    const base64Data = splitData[1];
+
+    const prompt = `
+      Analyze this medical prescription image. Extract EVERY SINGLE medication detail present on the image WITHOUT OMITTING ANY, including name, dosage, frequency, and duration. Identify the medical condition being treated if possible. Also provide the cause of the disease, the treatment/cure, prevention strategies, and a detailed diet plan (foods to eat, foods to avoid, and meal schedule). Provide a structured analysis with recommendations for the patient. 
+      Format exactly as a valid JSON with: medicationList (detailed array of objects with name, dosage, frequency, duration), condition (specific medical diagnosis string), summary (professional medical summary string), recommendations (array of actionable advice strings), needsWorkout (boolean), prevention (detailed array of long-term prevention strategies strings), cure (detailed explanation of the treatment/recovery process string), cause (detailed explanation of the underlying cause/origin of the condition string), and dietPlan (object with foodToEat (array of strings), foodToAvoid (array of strings), recommendedMealSchedule (string)).
+    `;
+
+    const result = await model.generateContent([
+      prompt,
+      {
+        inlineData: {
+          data: base64Data,
+          mimeType: mimeType
+        }
+      }
+    ]);
+
+    const responseText = result.response.text();
+    // Clean up potential markdown formatting in response (e.g. ```json ... ```) 
+    const cleanedJson = responseText.replace(/```json/g, "").replace(/```/g, "").trim();
+    const analysis = JSON.parse(cleanedJson);
+    return analysis;
   } catch (error) {
     console.error("Error analyzing prescription with Gemini:", error);
     throw error;
@@ -177,7 +193,7 @@ const fileToBase64 = (file: File): Promise<string> => {
 const realGeminiAnalysis = async (text: string): Promise<GeminiAnalysisResult> => {
   try {
     // Get the model
-    const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
     
     // Craft the prompt with specific instructions for mental health analysis
     const prompt = `

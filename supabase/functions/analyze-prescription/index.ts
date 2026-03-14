@@ -1,11 +1,17 @@
 
+// @ts-ignore
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
+// @ts-ignore
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// @ts-ignore
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.4';
 
 // Initialize Supabase client
+// @ts-ignore
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+// @ts-ignore
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+// @ts-ignore
 const geminiApiKey = Deno.env.get('GEMINI_API_KEY')!;
 
 const corsHeaders = {
@@ -13,7 +19,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-serve(async (req) => {
+serve(async (req: any) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -85,7 +91,7 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error in analyze-prescription function:', error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: error instanceof Error ? error.message : 'Unknown error' }),
       { 
         status: 500, 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
@@ -108,7 +114,7 @@ async function analyzePrescriptionWithGemini(imageBase64: string) {
         {
           parts: [
             {
-              text: "Analyze this medical prescription image. Extract all medication details, including name, dosage, frequency, and duration. Identify the medical condition being treated if possible. Provide a structured analysis with recommendations for the patient."
+              text: "Analyze this medical prescription image. Extract EVERY SINGLE medication detail present on the image WITHOUT OMITTING ANY, including name, dosage, frequency, and duration. Identify the medical condition being treated if possible. Also provide the cause of the disease, the treatment/cure, prevention strategies, and a detailed diet plan (foods to eat, foods to avoid, and meal schedule). Provide a structured analysis with recommendations for the patient."
             },
             {
               inline_data: {
@@ -150,7 +156,11 @@ async function analyzePrescriptionWithGemini(imageBase64: string) {
         condition: condition || "Not specified",
         summary: summarizeAnalysis(textContent),
         recommendations: recommendations,
-        needsWorkout: determineWorkoutNeed(condition, textContent)
+        needsWorkout: determineWorkoutNeed(condition, textContent),
+        cause: extractCause(textContent),
+        cure: extractCure(textContent),
+        prevention: extractPrevention(textContent),
+        dietPlan: extractDietPlan(textContent)
       };
     }
     
@@ -295,4 +305,40 @@ function determineWorkoutNeed(condition: string, text: string) {
   }
   
   return true;
+}
+
+function extractCause(text: string) {
+  const causeMatch = text.match(/(?:cause|caused by|origin):?(.*?)(?:\n\n|$)/is);
+  return causeMatch && causeMatch[1] ? causeMatch[1].trim() : "Not explicitly mentioned in the prescription.";
+}
+
+function extractCure(text: string) {
+  const cureMatch = text.match(/(?:cure|treatment|remedy):?(.*?)(?:\n\n|$)/is);
+  return cureMatch && cureMatch[1] ? cureMatch[1].trim() : "Follow the prescribed medication course and recommendations.";
+}
+
+function extractPrevention(text: string) {
+  const preventionSection = text.match(/prevention:?(.*?)(?:\n\n|$)/is);
+  if (preventionSection && preventionSection[1]) {
+    return preventionSection[1].split(/\n-|\n•|\n\d+\./).filter(item => item.trim().length > 0).map(i => i.trim());
+  }
+  return ["Maintain good hygiene", "Follow doctor's advice", "Monitor symptoms regularly"];
+}
+
+function extractDietPlan(text: string) {
+  const toEatMatch = text.match(/(?:foods to eat|recommended diet|include in diet):?(.*?)(?:\n\n|$|foods to avoid)/is);
+  const toAvoidMatch = text.match(/(?:foods to avoid|avoid|restrict):?(.*?)(?:\n\n|$|schedule)/is);
+  const scheduleMatch = text.match(/(?:schedule|meal timing|timing):?(.*?)(?:\n\n|$)/is);
+
+  return {
+    foodToEat: toEatMatch && toEatMatch[1] 
+      ? toEatMatch[1].split(/\n-|\n•|\n\d+\./).filter(i => i.trim().length > 0).map(i => i.trim())
+      : ["Fresh fruits", "Vegetables", "Plenty of water"],
+    foodToAvoid: toAvoidMatch && toAvoidMatch[1] 
+      ? toAvoidMatch[1].split(/\n-|\n•|\n\d+\./).filter(i => i.trim().length > 0).map(i => i.trim())
+      : ["Oily food", "Excessive sugar", "Processsed foods"],
+    recommendedMealSchedule: scheduleMatch && scheduleMatch[1] 
+      ? scheduleMatch[1].trim() 
+      : "Eat small, frequent meals throughout the day."
+  };
 }

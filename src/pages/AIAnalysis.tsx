@@ -128,7 +128,7 @@ const AIAnalysis: React.FC = () => {
       case "high":
         return "bg-red-500/20 text-red-500 border-red-500/30";
       default:
-        return "bg-gray-500/20 text-gray-500 border-gray-500/30";
+        return "bg-gray-500/20 text-purple-600 border-gray-500/30";
     }
   };
   
@@ -139,7 +139,7 @@ const AIAnalysis: React.FC = () => {
           <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-500 to-primary bg-clip-text text-transparent">
             Mental Health Analysis
           </h1>
-          <p className="text-gray-400 mt-2">
+          <p className="text-purple-700 mt-2">
             Analyze speech patterns and language to detect early signs of mental health conditions
           </p>
         </div>
@@ -147,10 +147,10 @@ const AIAnalysis: React.FC = () => {
         <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
           {/* Input Section */}
           <div className="xl:col-span-2">
-            <Card className="glass-card border-white/10 backdrop-blur-sm h-full">
+            <Card className="glass-card border-purple-200 backdrop-blur-sm h-full">
               <CardHeader>
-                <CardTitle className="text-white">Input</CardTitle>
-                <CardDescription className="text-gray-400">
+                <CardTitle className="text-purple-900">Input</CardTitle>
+                <CardDescription className="text-purple-700">
                   Upload audio or enter text to analyze patient interactions
                 </CardDescription>
                 
@@ -174,7 +174,7 @@ const AIAnalysis: React.FC = () => {
                     <div className="space-y-4">
                       <Textarea
                         placeholder="Enter patient conversation or notes here..."
-                        className="min-h-[200px] bg-black/20 border-white/10 text-white"
+                        className="min-h-[200px] bg-purple-100/60 border-purple-200 text-purple-900"
                         value={textInput}
                         onChange={(e) => setTextInput(e.target.value)}
                       />
@@ -190,8 +190,8 @@ const AIAnalysis: React.FC = () => {
                   
                   <TabsContent value="record" className="mt-0">
                     <div className="space-y-6 flex flex-col items-center text-center">
-                      <div className="w-24 h-24 bg-black/20 rounded-full flex items-center justify-center">
-                        <Mic className="h-10 w-10 text-white" />
+                      <div className="w-24 h-24 bg-purple-100/60 rounded-full flex items-center justify-center">
+                        <Mic className="h-10 w-10 text-purple-900" />
                       </div>
                       
                       {isRecording && (
@@ -203,7 +203,7 @@ const AIAnalysis: React.FC = () => {
                       {isRecording && (
                         <div className="flex items-center gap-2">
                           <AlarmClock className="h-5 w-5 text-red-500" />
-                          <span className="text-white font-mono">{recordingSeconds}s</span>
+                          <span className="text-purple-900 font-mono">{recordingSeconds}s</span>
                         </div>
                       )}
                       
@@ -220,7 +220,7 @@ const AIAnalysis: React.FC = () => {
                   <TabsContent value="upload" className="mt-0">
                     <div className="space-y-4">
                       <div 
-                        className="border-2 border-dashed border-white/10 rounded-lg p-8 text-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-colors"
+                        className="border-2 border-dashed border-purple-200 rounded-lg p-8 text-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-colors"
                         onClick={() => document.getElementById('audio-upload')?.click()}
                       >
                         <input
@@ -231,9 +231,9 @@ const AIAnalysis: React.FC = () => {
                           onChange={handleFileUpload}
                           disabled={isAnalyzing}
                         />
-                        <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-                        <h3 className="text-lg font-semibold mb-2 text-white">Upload Audio File</h3>
-                        <p className="text-gray-400 text-sm mb-4">
+                        <Upload className="mx-auto h-12 w-12 text-purple-700 mb-4" />
+                        <h3 className="text-lg font-semibold mb-2 text-purple-900">Upload Audio File</h3>
+                        <p className="text-purple-700 text-sm mb-4">
                           Upload audio recordings of patient interactions
                         </p>
                         <Button disabled={isAnalyzing} className="w-full bg-gradient-to-r from-blue-600 to-primary hover:opacity-90">
@@ -241,7 +241,7 @@ const AIAnalysis: React.FC = () => {
                         </Button>
                       </div>
                       
-                      <div className="text-sm text-gray-500">
+                      <div className="text-sm text-purple-600">
                         <p>Supported formats: MP3, WAV, M4A, MP4</p>
                       </div>
                     </div>
@@ -257,10 +257,10 @@ const AIAnalysis: React.FC = () => {
           
           {/* Analysis Section */}
           <div className="xl:col-span-3">
-            <Card className="glass-card border-white/10 backdrop-blur-sm h-full">
+            <Card className="glass-card border-purple-200 backdrop-blur-sm h-full">
               <CardHeader>
-                <CardTitle className="text-white">Analysis Results</CardTitle>
-                <CardDescription className="text-gray-400">
+                <CardTitle className="text-purple-900">Analysis Results</CardTitle>
+                <CardDescription className="text-purple-700">
                   AI-powered detection of mental health indicators
                 </CardDescription>
               </CardHeader>
@@ -270,8 +270,8 @@ const AIAnalysis: React.FC = () => {
                   <div className="flex flex-col items-center justify-center py-16 space-y-6">
                     <BrainCircuit className="h-16 w-16 text-primary animate-pulse" />
                     <div className="text-center">
-                      <h3 className="text-xl font-semibold mb-2 text-white">Analyzing Patterns</h3>
-                      <p className="text-gray-400 max-w-md">
+                      <h3 className="text-xl font-semibold mb-2 text-purple-900">Analyzing Patterns</h3>
+                      <p className="text-purple-700 max-w-md">
                         Our AI is analyzing speech patterns, tone, and word choices to detect potential mental health indicators...
                       </p>
                     </div>
@@ -283,13 +283,13 @@ const AIAnalysis: React.FC = () => {
                   <div className="space-y-8">
                     <div className="flex flex-col sm:flex-row justify-between gap-4">
                       <div>
-                        <h3 className="text-lg font-semibold mb-1 text-white">Overall Assessment</h3>
+                        <h3 className="text-lg font-semibold mb-1 text-purple-900">Overall Assessment</h3>
                         <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getRiskBadgeColor(analysisResult.overallRisk)}`}>
                           {analysisResult.overallRisk.charAt(0).toUpperCase() + analysisResult.overallRisk.slice(1)} Risk
                         </div>
                       </div>
                       <div className="text-right">
-                        <Button variant="outline" size="sm" className="text-gray-400 hover:text-white" onClick={() => setAnalysisResult(null)}>
+                        <Button variant="outline" size="sm" className="text-purple-700 hover:text-purple-900" onClick={() => setAnalysisResult(null)}>
                           Clear Results
                         </Button>
                       </div>
@@ -297,30 +297,30 @@ const AIAnalysis: React.FC = () => {
                     
                     <div className="space-y-6">
                       <div>
-                        <h3 className="text-lg font-semibold mb-4 text-white">Mental Health Indicators</h3>
+                        <h3 className="text-lg font-semibold mb-4 text-purple-900">Mental Health Indicators</h3>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                           {/* Depression */}
-                          <Card className="bg-black/20 border-white/10">
+                          <Card className="bg-purple-100/60 border-purple-200">
                             <CardHeader className="pb-2">
-                              <CardTitle className="text-base text-white">Depression</CardTitle>
+                              <CardTitle className="text-base text-purple-900">Depression</CardTitle>
                             </CardHeader>
                             <CardContent>
                               <div className="space-y-2">
                                 <div className="flex justify-between items-center">
-                                  <span className="text-gray-400 text-sm">Score</span>
-                                  <span className="text-white font-bold">
+                                  <span className="text-purple-700 text-sm">Score</span>
+                                  <span className="text-purple-900 font-bold">
                                     {Math.round(analysisResult.mentalHealthMarkers.depression.score * 100)}%
                                   </span>
                                 </div>
-                                <div className="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
+                                <div className="w-full h-2 bg-purple-200 rounded-full overflow-hidden">
                                   <div 
                                     className={`h-full ${getScoreColor(analysisResult.mentalHealthMarkers.depression.score)}`}
                                     style={{ width: `${analysisResult.mentalHealthMarkers.depression.score * 100}%` }}
                                   ></div>
                                 </div>
                                 <div className="mt-3">
-                                  <span className="text-gray-400 text-sm">Indicators:</span>
-                                  <ul className="mt-1 space-y-1 list-disc list-inside text-sm text-white">
+                                  <span className="text-purple-700 text-sm">Indicators:</span>
+                                  <ul className="mt-1 space-y-1 list-disc list-inside text-sm text-purple-900">
                                     {analysisResult.mentalHealthMarkers.depression.indicators.map((indicator, index) => (
                                       <li key={index}>{indicator}</li>
                                     ))}
@@ -331,27 +331,27 @@ const AIAnalysis: React.FC = () => {
                           </Card>
                           
                           {/* Anxiety */}
-                          <Card className="bg-black/20 border-white/10">
+                          <Card className="bg-purple-100/60 border-purple-200">
                             <CardHeader className="pb-2">
-                              <CardTitle className="text-base text-white">Anxiety</CardTitle>
+                              <CardTitle className="text-base text-purple-900">Anxiety</CardTitle>
                             </CardHeader>
                             <CardContent>
                               <div className="space-y-2">
                                 <div className="flex justify-between items-center">
-                                  <span className="text-gray-400 text-sm">Score</span>
-                                  <span className="text-white font-bold">
+                                  <span className="text-purple-700 text-sm">Score</span>
+                                  <span className="text-purple-900 font-bold">
                                     {Math.round(analysisResult.mentalHealthMarkers.anxiety.score * 100)}%
                                   </span>
                                 </div>
-                                <div className="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
+                                <div className="w-full h-2 bg-purple-200 rounded-full overflow-hidden">
                                   <div 
                                     className={`h-full ${getScoreColor(analysisResult.mentalHealthMarkers.anxiety.score)}`}
                                     style={{ width: `${analysisResult.mentalHealthMarkers.anxiety.score * 100}%` }}
                                   ></div>
                                 </div>
                                 <div className="mt-3">
-                                  <span className="text-gray-400 text-sm">Indicators:</span>
-                                  <ul className="mt-1 space-y-1 list-disc list-inside text-sm text-white">
+                                  <span className="text-purple-700 text-sm">Indicators:</span>
+                                  <ul className="mt-1 space-y-1 list-disc list-inside text-sm text-purple-900">
                                     {analysisResult.mentalHealthMarkers.anxiety.indicators.map((indicator, index) => (
                                       <li key={index}>{indicator}</li>
                                     ))}
@@ -362,27 +362,27 @@ const AIAnalysis: React.FC = () => {
                           </Card>
                           
                           {/* PTSD */}
-                          <Card className="bg-black/20 border-white/10">
+                          <Card className="bg-purple-100/60 border-purple-200">
                             <CardHeader className="pb-2">
-                              <CardTitle className="text-base text-white">PTSD</CardTitle>
+                              <CardTitle className="text-base text-purple-900">PTSD</CardTitle>
                             </CardHeader>
                             <CardContent>
                               <div className="space-y-2">
                                 <div className="flex justify-between items-center">
-                                  <span className="text-gray-400 text-sm">Score</span>
-                                  <span className="text-white font-bold">
+                                  <span className="text-purple-700 text-sm">Score</span>
+                                  <span className="text-purple-900 font-bold">
                                     {Math.round(analysisResult.mentalHealthMarkers.ptsd.score * 100)}%
                                   </span>
                                 </div>
-                                <div className="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
+                                <div className="w-full h-2 bg-purple-200 rounded-full overflow-hidden">
                                   <div 
                                     className={`h-full ${getScoreColor(analysisResult.mentalHealthMarkers.ptsd.score)}`}
                                     style={{ width: `${analysisResult.mentalHealthMarkers.ptsd.score * 100}%` }}
                                   ></div>
                                 </div>
                                 <div className="mt-3">
-                                  <span className="text-gray-400 text-sm">Indicators:</span>
-                                  <ul className="mt-1 space-y-1 list-disc list-inside text-sm text-white">
+                                  <span className="text-purple-700 text-sm">Indicators:</span>
+                                  <ul className="mt-1 space-y-1 list-disc list-inside text-sm text-purple-900">
                                     {analysisResult.mentalHealthMarkers.ptsd.indicators.map((indicator, index) => (
                                       <li key={index}>{indicator}</li>
                                     ))}
@@ -396,20 +396,20 @@ const AIAnalysis: React.FC = () => {
                       
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                          <h3 className="text-lg font-semibold mb-3 text-white">Summary</h3>
-                          <div className="p-4 bg-black/20 rounded-lg border border-white/10">
-                            <p className="text-gray-300">{analysisResult.summary}</p>
+                          <h3 className="text-lg font-semibold mb-3 text-purple-900">Summary</h3>
+                          <div className="p-4 bg-purple-100/60 rounded-lg border border-purple-200">
+                            <p className="text-purple-800">{analysisResult.summary}</p>
                           </div>
                         </div>
                         
                         <div>
-                          <h3 className="text-lg font-semibold mb-3 text-white">Recommended Actions</h3>
-                          <div className="p-4 bg-black/20 rounded-lg border border-white/10">
+                          <h3 className="text-lg font-semibold mb-3 text-purple-900">Recommended Actions</h3>
+                          <div className="p-4 bg-purple-100/60 rounded-lg border border-purple-200">
                             <ul className="space-y-2">
                               {analysisResult.recommendedActions.map((action, index) => (
                                 <li key={index} className="flex items-start">
                                   <BarChart3 className="h-5 w-5 text-primary mr-2 mt-0.5 flex-shrink-0" />
-                                  <span className="text-gray-300">{action}</span>
+                                  <span className="text-purple-800">{action}</span>
                                 </li>
                               ))}
                             </ul>
@@ -420,9 +420,9 @@ const AIAnalysis: React.FC = () => {
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center py-16 text-center">
-                    <BrainCircuit className="h-16 w-16 text-gray-600 mb-4" />
-                    <h3 className="text-xl font-semibold mb-2 text-white">No Analysis Yet</h3>
-                    <p className="text-gray-400 max-w-lg">
+                    <BrainCircuit className="h-16 w-16 text-purple-400 mb-4" />
+                    <h3 className="text-xl font-semibold mb-2 text-purple-900">No Analysis Yet</h3>
+                    <p className="text-purple-700 max-w-lg">
                       Use the input options on the left to provide patient interaction data for analysis. Our AI will detect patterns that may indicate mental health concerns.
                     </p>
                   </div>

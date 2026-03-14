@@ -33,7 +33,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   }, [location]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-black">
+    <div className="min-h-screen flex flex-col bg-transparent">
       {isLoading && (
         <div className="fixed top-0 left-0 right-0 z-50">
           <Progress value={progress} className="h-1" />

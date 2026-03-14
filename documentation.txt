@@ -1,0 +1,500 @@
+#root {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+}
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: filter 300ms;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+}
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #61dafbaa);
+}
+@keyframes logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  a:nth-of-type(2) .logo {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+.card {
+  padding: 2em;
+}
+.read-the-docs {
+  color: #888;
+}
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import { AuthProvider } from "@/contexts/AuthContext";
+import Layout from "./components/Layout/Layout";
+import Home from "./pages/Home";
+import Appointments from "./pages/Appointments";
+import Prescriptions from "./pages/Prescriptions";
+import Profile from "./pages/Profile";
+import NotFound from "./pages/NotFound";
+import TodosPage from "./pages/TodosPage";
+import WorkoutsPage from "./pages/WorkoutsPage";
+import SettingsPage from "./pages/SettingsPage";
+import Files from "./pages/Files";
+import AIAnalysis from "./pages/AIAnalysis";
+import Auth from "./pages/Auth";
+const queryClient = new QueryClient();
+const LoadingSpinner = () => (
+  <div className="h-screen flex items-center justify-center bg-slate-50">
+    <div className="flex flex-col items-center gap-4">
+      <Loader2 className="h-12 w-12 text-primary animate-spin" />
+      <span className="text-primary font-medium">MediScan AI</span>
+    </div>
+  </div>
+);
+const AppRoutes = () => {
+  return (
+    <Routes>
+      <Route path="/" element={<Layout><Home /></Layout>} />
+      <Route path="/prescriptions" element={<Layout><Prescriptions /></Layout>} />
+      <Route path="/todos" element={<Layout><TodosPage /></Layout>} />
+      <Route path="/workouts" element={<Layout><WorkoutsPage /></Layout>} />
+      <Route path="/profile" element={<Layout><Profile /></Layout>} />
+      <Route path="/files" element={<Layout><Files /></Layout>} />
+      <Route path="/settings" element={<Layout><SettingsPage /></Layout>} />
+      <Route path="/ai-analysis" element={<Layout><AIAnalysis /></Layout>} />
+      <Route path="/auth" element={<Auth />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+};
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </TooltipProvider>
+    </AuthProvider>
+  </QueryClientProvider>
+);
+export default App;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  :root {
+    --background: 210 40% 98%; /* Light slate background */
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%; /* White card */
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%; /* Professional Blue */
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --sidebar-background: 210 40% 98%;
+    --sidebar-foreground: 222.2 84% 4.9%;
+    --sidebar-primary: 221.2 83.2% 53.3%;
+    --sidebar-primary-foreground: 210 40% 98%;
+    --sidebar-accent: 210 40% 96.1%;
+    --sidebar-accent-foreground: 222.2 47.4% 11.2%;
+    --sidebar-border: 214.3 31.8% 91.4%;
+    --sidebar-ring: 221.2 83.2% 53.3%;
+    --radius: 0.5rem;
+  }
+}
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-gradient-to-br from-slate-50 via-indigo-50/40 to-white text-slate-800 min-h-screen relative;
+    background-attachment: fixed;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(14, 165, 233, 0.06), transparent 25%);
+    z-index: -1;
+    pointer-events: none;
+  }
+}
+@layer components {
+  .healthcare-container {
+    @apply container mx-auto px-4 py-2;
+  }
+  .healthcare-card {
+    @apply bg-purple-50/70 backdrop-blur-md border border-purple-200/60 rounded-lg shadow-sm p-6 transition-all duration-300 hover:shadow-md hover:bg-purple-100/80 text-purple-900;
+  }
+  .healthcare-button-primary {
+    @apply bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium py-2 px-4 rounded-md transition-all shadow hover:shadow-md;
+  }
+  .healthcare-button-secondary {
+    @apply bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 font-medium py-2 px-4 rounded-md transition-all shadow-sm hover:shadow;
+  }
+  .healthcare-input {
+    @apply w-full rounded-md border border-purple-200 bg-purple-50/80 backdrop-blur-sm px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500/50 shadow-sm text-purple-900 placeholder:text-purple-400;
+  }
+  .text-gradient {
+    @apply bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent;
+  }
+  .glass-card {
+    @apply bg-purple-50/80 backdrop-blur-xl border border-purple-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-xl text-purple-950;
+  }
+  .settings-glass-card {
+    @apply bg-purple-50/80 backdrop-blur-xl border border-purple-200/60 shadow-[0_4px_24px_rgba(0,0,0,0.06)] rounded-xl transition-all duration-300 hover:shadow-[0_8px_32px_rgba(0,0,0,0.08)] text-purple-950;
+  }
+  .settings-btn {
+    @apply bg-purple-50 text-purple-700 border border-purple-200 transition-all duration-300 hover:text-purple-900 hover:bg-purple-100 shadow-sm;
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes scaleIn {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(147, 51, 234, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(147, 51, 234, 0.6);
+  }
+}
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+.animate-scale-in {
+  animation: scaleIn 0.4s ease-out forwards;
+}
+.animate-glow {
+  animation: glow 4s infinite;
+}
+.luxury-gradient {
+  background: linear-gradient(135deg, #f8fafc, #eff6ff, #f0fdf4);
+  background-size: 400% 400%;
+  animation: gradient 15s ease infinite;
+}
+@keyframes gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.staggered-animation > * {
+  opacity: 0;
+}
+.staggered-animation > *:nth-child(1) {
+  animation: fadeIn 0.5s ease-out 0.1s forwards;
+}
+.staggered-animation > *:nth-child(2) {
+  animation: fadeIn 0.5s ease-out 0.2s forwards;
+}
+.staggered-animation > *:nth-child(3) {
+  animation: fadeIn 0.5s ease-out 0.3s forwards;
+}
+.staggered-animation > *:nth-child(4) {
+  animation: fadeIn 0.5s ease-out 0.4s forwards;
+}
+.staggered-animation > *:nth-child(5) {
+  animation: fadeIn 0.5s ease-out 0.5s forwards;
+}
+.luxury-text-shadow {
+  text-shadow: 0 4px 12px rgba(147, 51, 234, 0.6);
+}
+.luxury-border {
+  border: 1px solid;
+  border-image: linear-gradient(to right, rgba(147, 51, 234, 0.5), rgba(79, 70, 229, 0.5)) 1;
+}
+.gold-accent {
+  @apply bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 bg-clip-text text-transparent;
+}
+.gold-border {
+  border: 1px solid;
+  border-image: linear-gradient(to right, rgba(251, 191, 36, 0.5), rgba(217, 119, 6, 0.5)) 1;
+}
+import { createRoot } from 'react-dom/client';
+import { Toaster } from 'sonner';
+import App from './App.tsx';
+import './index.css';
+createRoot(document.getElementById("root")!).render(
+  <>
+    <App />
+    <Toaster richColors position="top-right" />
+  </>
+);
+/// <reference types="vite/client" />
+import React, { useState } from "react";
+import { Calendar, Clock, MapPin, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useToast } from "@/hooks/use-toast";
+interface AppointmentFormProps {
+  doctorId: string;
+  doctorName: string;
+  specialty: string;
+  onClose: () => void;
+}
+const AppointmentForm: React.FC<AppointmentFormProps> = ({
+  doctorId,
+  doctorName,
+  specialty,
+  onClose
+}) => {
+  const { toast } = useToast();
+  const [date, setDate] = useState<string>("");
+  const [time, setTime] = useState<string>("");
+  const [reason, setReason] = useState<string>("");
+  const [appointmentType, setAppointmentType] = useState<string>("in-person");
+  const [loading, setLoading] = useState<boolean>(false);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Validation
+    if (!date || !time || !reason) {
+      toast({
+        title: "Missing information",
+        description: "Please fill all the required fields",
+        variant: "destructive"
+      });
+      return;
+    }
+    setLoading(true);
+    // Simulate API call
+    setTimeout(() => {
+      toast({
+        title: "Appointment Booked",
+        description: `Your appointment with Dr. ${doctorName} on ${date} at ${time} has been confirmed.`,
+      });
+      setLoading(false);
+      onClose();
+    }, 1500);
+  };
+  return (
+    <div className="fixed inset-0 bg-purple-900 bg-opacity-50 flex items-center justify-center z-50 px-4">
+      <div className="bg-white rounded-lg shadow-lg w-full max-w-md max-h-[90vh] overflow-y-auto">
+        <div className="flex justify-between items-center p-4 border-b">
+          <h2 className="text-xl font-semibold">Book Appointment</h2>
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+            <X size={20} />
+          </button>
+        </div>
+        <div className="p-4">
+          <div className="mb-4 pb-4 border-b border-gray-100">
+            <h3 className="font-medium text-gray-900">{doctorName}</h3>
+            <p className="text-healthcare-600 text-sm">{specialty}</p>
+          </div>
+          <form onSubmit={handleSubmit}>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="date">Date</Label>
+                <div className="relative">
+                  <div className="absolute left-3 top-3 text-gray-400">
+                    <Calendar size={16} />
+                  </div>
+                  <Input
+                    id="date"
+                    type="date"
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    className="pl-10"
+                    min={new Date().toISOString().split('T')[0]}
+                    required
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="time">Time</Label>
+                <div className="relative">
+                  <div className="absolute left-3 top-3 text-gray-400">
+                    <Clock size={16} />
+                  </div>
+                  <Input
+                    id="time"
+                    type="time"
+                    value={time}
+                    onChange={(e) => setTime(e.target.value)}
+                    className="pl-10"
+                    required
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="appointmentType">Appointment Type</Label>
+                <RadioGroup 
+                  defaultValue="in-person" 
+                  value={appointmentType}
+                  onValueChange={setAppointmentType}
+                  className="flex space-x-4 mt-2"
+                >
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="in-person" id="in-person" />
+                    <Label htmlFor="in-person" className="cursor-pointer">In-person</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="video" id="video" />
+                    <Label htmlFor="video" className="cursor-pointer">Video Call</Label>
+                  </div>
+                </RadioGroup>
+              </div>
+              {appointmentType === "in-person" && (
+                <div>
+                  <Label htmlFor="location">Location</Label>
+                  <div className="relative">
+                    <div className="absolute left-3 top-3 text-gray-400">
+                      <MapPin size={16} />
+                    </div>
+                    <Input
+                      id="location"
+                      value="Main Clinic - 123 Healthcare St."
+                      className="pl-10"
+                      readOnly
+                    />
+                  </div>
+                </div>
+              )}
+              <div>
+                <Label htmlFor="reason">Reason for Visit</Label>
+                <textarea
+                  id="reason"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  className="healthcare-input min-h-[100px]"
+                  placeholder="Please describe your symptoms or reason for visit"
+                  required
+                ></textarea>
+              </div>
+              <div className="pt-4">
+                <Button 
+                  type="submit" 
+                  className="healthcare-button-primary w-full"
+                  disabled={loading}
+                >
+                  {loading ? "Booking..." : "Confirm Appointment"}
+                </Button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+export default AppointmentForm;
+import React from "react";
+import { Calendar } from "lucide-react";
+import { Button } from "@/components/ui/button";
+interface DoctorCardProps {
+  id: string;
+  name: string;
+  specialty: string;
+  rating: number;
+  availability: string[];
+  imageUrl: string;
+  onClick: (id: string) => void;
+}
+const DoctorCard: React.FC<DoctorCardProps> = ({
+  id,
+  name,
+  specialty,
+  rating,
+  availability,
+  imageUrl,
+  onClick
+}) => {
+  return (
+    <div className="healthcare-card hover:border-healthcare-300 border border-transparent">
+      <div className="flex flex-col md:flex-row gap-4">
+        <div className="w-full md:w-1/4">
+          <img 
+            src={imageUrl} 
+            alt={name} 
+            className="w-full h-32 md:h-40 object-cover rounded-md"
+          />
+        </div>
+        <div className="w-full md:w-3/4">
+          <div className="flex justify-between items-start">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900">{name}</h3>
+              <p className="text-healthcare-600">{specialty}</p>
+            </div>
+            <div className="flex items-center">
+              <span className="text-yellow-500">★</span>
+              <span className="ml-1 text-gray-700">{rating.toFixed(1)}</span>
+            </div>
+          </div>
+          <div className="mt-4">
+            <p className="text-sm text-gray-600 font-medium">Next Available</p>
+            <div className="flex flex-wrap gap-2 mt-2">
+              {availability.map((slot, index) => (
+                <div key={index} className="text-sm bg-gray-100 text-gray-800 px-2 py-1 rounded-md flex items-center">
+                  <Calendar size={14} className="mr-1" />
+                  {slot}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="mt-4 pt-4 border-t border-gray-100">
+            <Button 
+              onClick={() => onClick(id)}
+              className="healthcare-button-primary w-full md:w-auto"
+            >
+              Book Appointment
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+export default DoctorCard;
+import React from "react";
+import { Link } from "react-router-dom";
+import { Calendar, FileText, Activity, Stethoscope } from "lucide-react";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+const Dashboard: React.FC = () => {
+  return (
+    <div className="healthcare-container py-8">
+      <div className="mb-8">

@@ -26,7 +26,7 @@ const TodoFilters: React.FC<TodoFiltersProps> = ({
           placeholder="Search todos..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10 bg-black/20 border-white/10"
+          className="pl-10 bg-purple-100/60 border-purple-200"
         />
       </div>
       

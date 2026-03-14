@@ -84,7 +84,7 @@ const Auth = () => {
       <div className="flex items-center justify-center min-h-screen py-12 px-4">
         <Card className="w-full max-w-md">
           <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl font-bold text-center">Welcome to Gud-Life</CardTitle>
+            <CardTitle className="text-2xl font-bold text-center">Welcome to MediScan AI</CardTitle>
             <CardDescription className="text-center">
               Sign in or create an account to continue
             </CardDescription>

@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, Calendar, Clock, MapPin, User, Phone, WifiOff, Wifi } from "lucide-react";
+import { Search, Calendar, Clock, MapPin, User, Phone, WifiOff, Wifi, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import AppointmentForm from "@/components/Appointment/AppointmentForm";
 
@@ -20,7 +20,8 @@ const doctors = [
     address: "123 Medical Center, New York",
     distance: "2.5 miles",
     imageUrl: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=300&h=300&q=80",
-    isOnline: true
+    isOnline: true,
+    appointmentCount: 15
   },
   {
     id: "dr-2",
@@ -31,7 +32,8 @@ const doctors = [
     address: "456 Heart Center, New York",
     distance: "3.2 miles",
     imageUrl: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=300&h=300&q=80",
-    isOnline: false
+    isOnline: false,
+    appointmentCount: 8
   },
   {
     id: "dr-3",
@@ -42,7 +44,8 @@ const doctors = [
     address: "789 Children's Hospital, New York",
     distance: "1.8 miles",
     imageUrl: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=300&h=300&q=80",
-    isOnline: true
+    isOnline: true,
+    appointmentCount: 22
   },
   {
     id: "dr-4",
@@ -53,7 +56,8 @@ const doctors = [
     address: "321 Skin Care Center, New York",
     distance: "4.1 miles",
     imageUrl: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=300&h=300&q=80",
-    isOnline: false
+    isOnline: false,
+    appointmentCount: 12
   }
 ];
 
@@ -66,7 +70,8 @@ const upcomingAppointments = [
     date: "Tomorrow",
     time: "1:15 PM",
     location: "456 Heart Center, New York",
-    type: "In-person"
+    type: "In-person",
+    status: "Confirmed"
   },
   {
     id: "apt-2",
@@ -75,7 +80,8 @@ const upcomingAppointments = [
     date: "April 15, 2025",
     time: "9:30 AM",
     location: "789 Children's Hospital, New York",
-    type: "Telehealth"
+    type: "Telehealth",
+    status: "Confirmed"
   }
 ];
 
@@ -156,7 +162,7 @@ const Appointments: React.FC = () => {
                             alt={doctor.name} 
                             className="w-full h-full object-cover"
                           />
-                          <div className="absolute top-2 right-2 flex items-center bg-black bg-opacity-60 text-white text-xs px-2 py-1 rounded-full">
+                          <div className="absolute top-2 right-2 flex items-center bg-purple-900 bg-opacity-60 text-white text-xs px-2 py-1 rounded-full">
                             {doctor.isOnline ? (
                               <>
                                 <Wifi className="h-3 w-3 mr-1 text-green-400" />
@@ -183,6 +189,7 @@ const Appointments: React.FC = () => {
                                 ))}
                               </div>
                               <span className="text-sm ml-1">{doctor.rating}</span>
+                              <span className="text-xs ml-3 text-healthcare-600 font-medium">({doctor.appointmentCount} active appointments)</span>
                             </div>
                             <div className="flex items-center text-sm text-muted-foreground mb-1">
                               <MapPin className="h-3 w-3 mr-1" />
@@ -252,8 +259,14 @@ const Appointments: React.FC = () => {
                             <MapPin className="h-4 w-4 mr-1 text-primary" />
                             <span>{appointment.location}</span>
                           </div>
-                          <div className="mt-2 inline-block px-2 py-1 text-xs rounded-full bg-primary/20 text-primary-foreground">
-                            {appointment.type}
+                          <div className="mt-2 flex items-center gap-2">
+                            <span className="px-2 py-1 text-xs rounded-full bg-primary/20 text-primary-foreground font-medium">
+                              {appointment.type}
+                            </span>
+                            <span className="px-2 py-1 text-xs rounded-full bg-green-500/20 text-green-500 font-bold border border-green-500/30 flex items-center gap-1">
+                              <CheckCircle2 className="h-3 w-3" />
+                              {appointment.status}
+                            </span>
                           </div>
                         </div>
                         <div className="flex gap-2 w-full sm:w-auto">

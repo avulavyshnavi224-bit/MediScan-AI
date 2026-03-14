@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Container } from "@/components/ui/container";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,70 +11,12 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { format } from "date-fns";
 
-// Define the FileItem interface
-interface FileItem {
-  id: string;
-  name: string;
-  type: string;
-  size: string;
-  uploadDate: string;
-  url: string;
-  category: 'prescription' | 'report' | 'other';
-  folderId: string | null;
-}
-
-interface FolderItem {
-  id: string;
-  name: string;
-  createdDate: string;
-}
+import { medicalRecordService, FileItem, FolderItem } from "@/services/medicalRecordService";
 
 const Files: React.FC = () => {
-  const [files, setFiles] = useState<FileItem[]>([
-    {
-      id: "1",
-      name: "Prescription_July2025.pdf",
-      type: "application/pdf",
-      size: "1.2 MB",
-      uploadDate: "2025-07-12",
-      url: "#",
-      category: "prescription",
-      folderId: "folder-1"
-    },
-    {
-      id: "2",
-      name: "BloodTest_2025.pdf",
-      type: "application/pdf",
-      size: "3.4 MB",
-      uploadDate: "2025-06-28",
-      url: "#",
-      category: "report",
-      folderId: "folder-2"
-    },
-    {
-      id: "3",
-      name: "XRay_Chest.jpg",
-      type: "image/jpeg",
-      size: "5.1 MB",
-      uploadDate: "2025-06-15",
-      url: "#",
-      category: "report",
-      folderId: null
-    }
-  ]);
-
-  const [folders, setFolders] = useState<FolderItem[]>([
-    {
-      id: "folder-1",
-      name: "Prescriptions",
-      createdDate: "2025-06-10"
-    },
-    {
-      id: "folder-2",
-      name: "Lab Reports",
-      createdDate: "2025-06-15"
-    }
-  ]);
+  const [files, setFiles] = useState<FileItem[]>([]);
+  const [folders, setFolders] = useState<FolderItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -86,50 +28,62 @@ const Files: React.FC = () => {
   const [newFolderName, setNewFolderName] = useState("");
   const { toast } = useToast();
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  useEffect(() => {
+    const loadData = async () => {
+      setLoading(true);
+      try {
+        const [fetchedFiles, fetchedFolders] = await Promise.all([
+          medicalRecordService.getFiles(),
+          medicalRecordService.getFolders()
+        ]);
+        setFiles(fetchedFiles);
+        setFolders(fetchedFolders);
+      } catch (e) {
+        console.error("Failed to load records", e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadData();
+  }, []);
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const fileList = event.target.files;
     if (fileList && fileList.length > 0) {
-      simulateUpload(fileList);
+      await uploadFiles(fileList);
     }
   };
 
-  const simulateUpload = async (fileList: FileList) => {
+  const uploadFiles = async (fileList: FileList) => {
     setIsUploading(true);
     setUploadProgress(0);
     
-    let progress = 0;
-    const interval = setInterval(() => {
-      progress += Math.random() * 15;
-      if (progress > 100) {
-        progress = 100;
-        clearInterval(interval);
-        
-        // Add files to state when upload is "complete"
-        setTimeout(() => {
-          const newFiles: FileItem[] = Array.from(fileList).map((file, index) => {
-            return {
-              id: `new-${Date.now()}-${index}`,
-              name: file.name,
-              type: file.type,
-              size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
-              uploadDate: new Date().toISOString().split('T')[0],
-              url: "#",
-              category: file.name.toLowerCase().includes('prescription') ? 'prescription' : 'report',
-              folderId: activeFolderId
-            };
-          });
-          
-          setFiles([...newFiles, ...files]);
-          setIsUploading(false);
-          
-          toast({
-            title: "Files Uploaded",
-            description: `Successfully uploaded ${newFiles.length} file(s)`,
-          });
-        }, 500);
-      }
-      setUploadProgress(progress);
-    }, 200);
+    try {
+      const uploadPromises = Array.from(fileList).map(async (file, index) => {
+        const category = file.name.toLowerCase().includes('prescription') ? 'prescription' : 'report';
+        const newFile = await medicalRecordService.uploadFile(file, category, activeFolderId);
+        setUploadProgress((prev) => prev + (100 / fileList.length));
+        return newFile;
+      });
+
+      const uploadedFiles = await Promise.all(uploadPromises);
+      setFiles((prev) => [...uploadedFiles, ...prev]);
+      
+      toast({
+        title: "Files Uploaded",
+        description: `Successfully uploaded ${uploadedFiles.length} file(s)`,
+      });
+    } catch (error) {
+      console.error("Upload error:", error);
+      toast({
+        title: "Upload Failed",
+        description: "There was an error uploading your files.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsUploading(false);
+      setUploadProgress(0);
+    }
   };
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
@@ -141,22 +95,31 @@ const Files: React.FC = () => {
     setIsDragging(false);
   };
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragging(false);
     
     const fileList = e.dataTransfer.files;
     if (fileList && fileList.length > 0) {
-      simulateUpload(fileList);
+      await uploadFiles(fileList);
     }
   };
 
-  const deleteFile = (id: string) => {
-    setFiles(files.filter(file => file.id !== id));
-    toast({
-      title: "File Deleted",
-      description: "The file has been removed successfully",
-    });
+  const deleteFile = async (id: string) => {
+    try {
+      await medicalRecordService.deleteFile(id);
+      setFiles(files.filter(file => file.id !== id));
+      toast({
+        title: "File Deleted",
+        description: "The file has been removed successfully",
+      });
+    } catch (e) {
+      toast({
+        title: "Delete Failed",
+        description: "Could not delete the file",
+        variant: "destructive"
+      });
+    }
   };
 
   const getFileIcon = (type: string) => {
@@ -165,49 +128,61 @@ const Files: React.FC = () => {
     } else if (type.includes('pdf')) {
       return <FileText className="text-red-500" size={24} />;
     } else {
-      return <File className="text-gray-500" size={24} />;
+      return <File className="text-purple-600" size={24} />;
     }
   };
 
-  const createNewFolder = () => {
+  const createNewFolder = async () => {
     if (newFolderName.trim()) {
-      const newFolder: FolderItem = {
-        id: `folder-${Date.now()}`,
-        name: newFolderName.trim(),
-        createdDate: new Date().toISOString().split('T')[0]
-      };
+      try {
+        const newFolder = await medicalRecordService.createFolder(newFolderName.trim());
+        setFolders([...folders, newFolder]);
+        setNewFolderName("");
+        setShowNewFolderInput(false);
+        
+        toast({
+          title: "Folder Created",
+          description: `Created folder "${newFolderName.trim()}"`,
+        });
+      } catch (e) {
+         toast({
+          title: "Error",
+          description: "Could not create folder",
+          variant: "destructive"
+        });
+      }
+    }
+  };
+
+  const deleteFolder = async (id: string) => {
+    try {
+      await medicalRecordService.deleteFolder(id);
+      // Move files from this folder to "no folder"
+      const updatedFiles = files.map(file => {
+        if (file.folderId === id) {
+          return { ...file, folderId: null };
+        }
+        return file;
+      });
       
-      setFolders([...folders, newFolder]);
-      setNewFolderName("");
-      setShowNewFolderInput(false);
+      setFiles(updatedFiles);
+      setFolders(folders.filter(folder => folder.id !== id));
+      
+      if (activeFolderId === id) {
+        setActiveFolderId(null);
+      }
       
       toast({
-        title: "Folder Created",
-        description: `Created folder "${newFolderName.trim()}"`,
+        title: "Folder Deleted",
+        description: "The folder has been removed successfully",
+      });
+    } catch (e) {
+      toast({
+        title: "Error",
+        description: "Could not delete folder",
+        variant: "destructive"
       });
     }
-  };
-
-  const deleteFolder = (id: string) => {
-    // Move files from this folder to "no folder"
-    const updatedFiles = files.map(file => {
-      if (file.folderId === id) {
-        return { ...file, folderId: null };
-      }
-      return file;
-    });
-    
-    setFiles(updatedFiles);
-    setFolders(folders.filter(folder => folder.id !== id));
-    
-    if (activeFolderId === id) {
-      setActiveFolderId(null);
-    }
-    
-    toast({
-      title: "Folder Deleted",
-      description: "The folder has been removed successfully",
-    });
   };
 
   const filteredFiles = files.filter(file => {
@@ -230,7 +205,7 @@ const Files: React.FC = () => {
           <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-500 to-primary bg-clip-text text-transparent">
             Medical Records
           </h1>
-          <p className="text-gray-400 mt-2">
+          <p className="text-purple-700 mt-2">
             Securely store and manage all your medical documents
           </p>
         </div>
@@ -238,30 +213,30 @@ const Files: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Left sidebar with folders and upload */}
           <div className="lg:col-span-1 space-y-6">
-            <Card className="glass-card border-white/10 backdrop-blur-sm overflow-hidden">
+            <Card className="glass-card border-purple-200 backdrop-blur-sm overflow-hidden">
               <CardHeader className="pb-2">
                 <div className="flex justify-between items-center">
-                  <CardTitle className="text-white">Folders</CardTitle>
+                  <CardTitle className="text-purple-900">Folders</CardTitle>
                   <Button 
                     variant="ghost" 
                     size="sm"
-                    className="text-gray-400 hover:text-white hover:bg-primary/20"
+                    className="text-purple-700 hover:text-purple-900 hover:bg-primary/20"
                     onClick={() => setShowNewFolderInput(!showNewFolderInput)}
                   >
                     <FolderPlus size={16} />
                   </Button>
                 </div>
-                <CardDescription className="text-gray-500">
+                <CardDescription className="text-purple-600">
                   Organize your medical files
                 </CardDescription>
               </CardHeader>
               
               <CardContent className="p-0">
                 {showNewFolderInput && (
-                  <div className="flex p-3 border-b border-white/10">
+                  <div className="flex p-3 border-b border-purple-200">
                     <Input
                       type="text"
-                      className="flex-1 h-8 bg-black/20 border-white/10 text-white"
+                      className="flex-1 h-8 bg-purple-100/60 border-purple-200 text-purple-900"
                       placeholder="Folder name"
                       value={newFolderName}
                       onChange={(e) => setNewFolderName(e.target.value)}
@@ -286,7 +261,7 @@ const Files: React.FC = () => {
                   >
                     <Folder className="mr-2 h-4 w-4" />
                     <span className="font-normal">All Files</span>
-                    <span className="ml-auto bg-gray-800 text-xs rounded-full px-2 py-0.5">
+                    <span className="ml-auto bg-purple-200 text-xs rounded-full px-2 py-0.5">
                       {files.length}
                     </span>
                   </Button>
@@ -300,7 +275,7 @@ const Files: React.FC = () => {
                       >
                         <Folder className="mr-2 h-4 w-4" />
                         <span className="font-normal truncate max-w-[140px]">{folder.name}</span>
-                        <span className="ml-auto bg-gray-800 text-xs rounded-full px-2 py-0.5">
+                        <span className="ml-auto bg-purple-200 text-xs rounded-full px-2 py-0.5">
                           {files.filter(f => f.folderId === folder.id).length}
                         </span>
                       </Button>
@@ -318,10 +293,10 @@ const Files: React.FC = () => {
               </CardContent>
             </Card>
             
-            <Card className="glass-card border-white/10 backdrop-blur-sm">
+            <Card className="glass-card border-purple-200 backdrop-blur-sm">
               <CardHeader>
-                <CardTitle className="text-white">Upload Files</CardTitle>
-                <CardDescription className="text-gray-500">
+                <CardTitle className="text-purple-900">Upload Files</CardTitle>
+                <CardDescription className="text-purple-600">
                   Add new medical records to your account
                 </CardDescription>
               </CardHeader>
@@ -330,8 +305,8 @@ const Files: React.FC = () => {
                 {isUploading ? (
                   <div className="space-y-3">
                     <div className="flex justify-between text-sm mb-1">
-                      <span className="text-gray-400">Uploading...</span>
-                      <span className="text-white">{Math.round(uploadProgress)}%</span>
+                      <span className="text-purple-700">Uploading...</span>
+                      <span className="text-purple-900">{Math.round(uploadProgress)}%</span>
                     </div>
                     <Progress value={uploadProgress} className="h-2 w-full" />
                   </div>
@@ -339,7 +314,7 @@ const Files: React.FC = () => {
                   <div 
                     className={cn(
                       "border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors",
-                      isDragging ? "border-primary bg-primary/10" : "border-white/10 hover:border-primary/50 hover:bg-primary/5"
+                      isDragging ? "border-primary bg-primary/10" : "border-purple-200 hover:border-primary/50 hover:bg-primary/5"
                     )}
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
@@ -353,9 +328,9 @@ const Files: React.FC = () => {
                       className="hidden"
                       onChange={handleFileUpload}
                     />
-                    <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-                    <h3 className="text-lg font-semibold mb-2 text-white">Drop Files Here</h3>
-                    <p className="text-gray-400 text-sm mb-4">
+                    <Upload className="mx-auto h-12 w-12 text-purple-700 mb-4" />
+                    <h3 className="text-lg font-semibold mb-2 text-purple-900">Drop Files Here</h3>
+                    <p className="text-purple-700 text-sm mb-4">
                       or click to browse from your device
                     </p>
                     <Button className="w-full bg-gradient-to-r from-blue-600 to-primary hover:opacity-90">
@@ -370,10 +345,10 @@ const Files: React.FC = () => {
           
           {/* Files view */}
           <div className="lg:col-span-3">
-            <Card className="glass-card border-white/10 backdrop-blur-sm">
+            <Card className="glass-card border-purple-200 backdrop-blur-sm">
               <CardHeader className="pb-2">
                 <div className="flex justify-between items-center">
-                  <CardTitle className="text-white">
+                  <CardTitle className="text-purple-900">
                     {activeFolderId 
                       ? folders.find(f => f.id === activeFolderId)?.name || 'Selected Folder'
                       : 'All Files'
@@ -381,12 +356,12 @@ const Files: React.FC = () => {
                   </CardTitle>
                   
                   <div className="relative w-64">
-                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-purple-600" />
                     <Input
                       placeholder="Search files..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10 h-9 bg-black/20 border-white/10 text-white"
+                      className="pl-10 h-9 bg-purple-100/60 border-purple-200 text-purple-900"
                     />
                   </div>
                 </div>
@@ -403,9 +378,9 @@ const Files: React.FC = () => {
               <CardContent>
                 {filteredFiles.length === 0 ? (
                   <div className="text-center py-12">
-                    <FileText className="mx-auto h-12 w-12 text-gray-500 mb-4" />
-                    <h3 className="text-lg font-semibold mb-2 text-white">No Files Found</h3>
-                    <p className="text-gray-400 text-sm max-w-md mx-auto">
+                    <FileText className="mx-auto h-12 w-12 text-purple-600 mb-4" />
+                    <h3 className="text-lg font-semibold mb-2 text-purple-900">No Files Found</h3>
+                    <p className="text-purple-700 text-sm max-w-md mx-auto">
                       {searchQuery 
                         ? "No files match your search query. Try using different keywords."
                         : "Upload some files to see them here. You can drag and drop files or use the upload button."}
@@ -416,15 +391,15 @@ const Files: React.FC = () => {
                     {filteredFiles.map(file => (
                       <div 
                         key={file.id} 
-                        className="flex items-center p-4 bg-black/20 border border-white/10 rounded-lg hover:bg-primary/5 transition-colors"
+                        className="flex items-center p-4 bg-purple-100/60 border border-purple-200 rounded-lg hover:bg-primary/5 transition-colors"
                       >
-                        <div className="h-10 w-10 rounded-lg bg-black/40 flex items-center justify-center mr-4">
+                        <div className="h-10 w-10 rounded-lg bg-purple-200/60 flex items-center justify-center mr-4">
                           {getFileIcon(file.type)}
                         </div>
                         
                         <div className="flex-1 min-w-0">
-                          <h4 className="font-medium text-white truncate">{file.name}</h4>
-                          <div className="flex text-xs text-gray-400 mt-1 gap-2">
+                          <h4 className="font-medium text-purple-900 truncate">{file.name}</h4>
+                          <div className="flex text-xs text-purple-700 mt-1 gap-2">
                             <span>{file.size}</span>
                             <span>•</span>
                             <span>{format(new Date(file.uploadDate), 'MMM d, yyyy')}</span>
@@ -443,14 +418,14 @@ const Files: React.FC = () => {
                           <Button 
                             variant="ghost" 
                             size="sm"
-                            className="text-gray-400 hover:text-white"
+                            className="text-purple-700 hover:text-purple-900"
                           >
                             <Download size={18} />
                           </Button>
                           <Button 
                             variant="ghost" 
                             size="sm"
-                            className="text-gray-400 hover:text-white"
+                            className="text-purple-700 hover:text-purple-900"
                             onClick={() => window.open(file.url, '_blank')}
                           >
                             View
